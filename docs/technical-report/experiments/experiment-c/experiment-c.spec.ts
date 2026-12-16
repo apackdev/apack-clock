@@ -2,6 +2,7 @@ import * as assert from 'node:assert/strict'
 import { getEventListeners } from 'node:events'
 import * as fs from 'node:fs'
 import { describe, it } from 'node:test'
+import { ClockClosedError } from '../../../../src/index.ts'
 import { TestClock as DeadlineTestClock } from '../../../../src/deadline-clock/testing.ts'
 import { TestClock as ExactTestClock } from '../../../../src/exact-clock/testing.ts'
 import { DEFAULT_POLICY, runReliableRequest, runWithWallDeadline, type TraceEvent } from './consumer.ts'
@@ -116,6 +117,48 @@ describe('Experiment C: final bounded conformance study', () => {
       t.close()
     }
   })
+
+  for (const [phase, ms] of [['attempt', 40], ['backoff', 120]] as const) {
+    it(`distinguishes caller abort from clock closure during ${phase}`, async () => {
+      for (const [profile, TC] of CLOCK_PROFILES) {
+        for (const order of ['abort only', 'abort then close', 'close then abort']) {
+          const t = new TC({ wall: 0 })
+          const ac = new AbortController()
+          const reason = order === 'abort only' ? { name: 'ClockClosedError' } : new ClockClosedError()
+          const { transport, attempts } = makeManualTransport(t.clock, () => {})
+          const trace: TraceEvent[] = []
+          const done = runReliableRequest(t.clock, transport, DEFAULT_POLICY, {
+            signal: ac.signal,
+            onEvent: (event) => trace.push(event),
+          })
+          await t.advance(ms)
+          assert.equal(attempts[0]!.isCancelled(), phase === 'backoff')
+          assert.equal(t.waiting(), 1)
+
+          // Both events can happen before the sleep rejection handler runs.
+          if (order === 'close then abort') t.close()
+          ac.abort(reason)
+          if (order === 'abort then close') t.close()
+
+          const result = await done
+          const context = `${profile} ${order}`
+          if (order === 'close then abort') {
+            assert.equal(result.kind, 'closed', context)
+          } else {
+            assert.equal(result.kind, 'aborted', context)
+            assert.strictEqual(result.reason, reason, context)
+          }
+          assert.equal(result.attempts, 1)
+          assert.equal(attempts.length, 1)
+          assert.equal(attempts[0]!.isCancelled(), true)
+          assert.equal(trace.filter((event) => event.type === 'terminal').length, 1)
+          assert.equal(t.waiting(), 0)
+          assert.equal(getEventListeners(ac.signal, 'abort').length, 0)
+          t.close()
+        }
+      }
+    })
+  }
 
   it('ignores a synthetic abort event whose signal remains unaborted and still honors a later real abort', async () => {
     // 1. Direct request: synthetic abort alone leaves request healthy, and a subsequent real abort still settles aborted before a late reply.

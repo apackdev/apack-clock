@@ -60,8 +60,12 @@ type AttemptResult =
   | { readonly kind: 'aborted'; readonly reason: unknown }
   | { readonly kind: 'closed' }
 
-const isClockClosedError = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'name' in error && error.name === 'ClockClosedError'
+function isClockClosure(error: unknown, signal: AbortSignal | undefined): boolean {
+  // An aborted sleep rejects with the caller's exact reason, even a ClockClosedError.
+  // The signal can also abort after close() rejects the sleep but before this handler runs.
+  if (signal?.aborted && Object.is(error, signal.reason)) return false
+  return typeof error === 'object' && error !== null && 'name' in error && error.name === 'ClockClosedError'
+}
 
 /** One transport attempt bounded by the injected clock and caller abort. */
 async function runSingleAttempt(
@@ -114,7 +118,7 @@ async function runSingleAttempt(
         },
         (error) => {
           if (settled) return
-          if (isClockClosedError(error)) {
+          if (isClockClosure(error, signal)) {
             finish({ kind: 'closed' })
           } else if (signal?.aborted) {
             finish({ kind: 'aborted', reason: signal.reason })
@@ -180,7 +184,7 @@ async function runRequestLoop(
       await clock.sleep(delayMs, { signal: options.signal })
     } catch (error) {
       const postElapsed = clock.monotonic() - startedAt
-      if (isClockClosedError(error)) {
+      if (isClockClosure(error, options.signal)) {
         return finalize({ kind: 'closed', attempts: attempt, elapsedMs: postElapsed })
       }
       return finalize({
