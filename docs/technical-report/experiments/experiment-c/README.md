@@ -2,6 +2,9 @@
 
 Canonical Experiment C consumer, strengthened independent trace monitor, runner, and specification suite from Technical Report v3.5 ([`../../report.pdf`](../../report.pdf)).
 
+[Run three timeout schedules](../../../guides/testing-timeouts.md) with this coordinator using Node alone.
+The full suite below additionally needs Git checkouts of the clock and orderings projects to record both revision IDs.
+
 ## Files
 
 - [`consumer.ts`](consumer.ts) — `runReliableRequest` consumer (`100 ms` timeout, `50 ms` backoff, 2 attempts), `runWithWallDeadline` wrapper, independent trace monitor (`checkReferenceOracle`), calibration fault mutant (`runBuggyLateReplyConsumer`), and malformed-trace calibration fixtures.

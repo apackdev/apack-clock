@@ -141,6 +141,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Check the current timeout example
+        run: node docs/guides/timeout-order.mjs
+      - name: Check the archived study and its links
+        if: runner.os == 'Linux'
+        working-directory: docs/research/faithful-virtual-time
+        run: |
+          echo '92b9e3a18e83ed80105bda7f6852e820fa7f8e4b7df7bac3d4576e7d2f1e6d9f  SHA256SUMS' | sha256sum -c -
+          python3 -B verify.py --integrity-only
       - run: npm run typecheck
       # The oldest TypeScript the package and its specs are held to
       - run: npm run typecheck:floor
