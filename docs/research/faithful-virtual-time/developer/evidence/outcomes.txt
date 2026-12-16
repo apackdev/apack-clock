@@ -1,0 +1,19 @@
+Forecast commitment verified 7 records including overlap.json. No pin there for distinct.json.
+A2 named preview 1 pass preview 0 each singleton rule 1
+B2 named preview 2 pass preview 0 each singleton rule 2
+C2 named preview 3 pass preview 0 each singleton rule 3
+D2 named preview 1 pass preview 0 each singleton rule 1
+D5 masks and legal subsets [(8, 2), (4, 2), (16, 4)] unchanged without second withdrawal.
+D5 changed wall at epoch 3, all opportunities attempted [(True, (0, 0, 1, 0), 'FILLER'), (True, (0, 0, 1, 1), 'OVERLAP')]
+All 120 archived decisions matched from 836 masks, 483 legal.
+18 qualifying references. 16 individual deadlines, 2 first response, 0 unrestricted.
+Eligible mixed misses ['A1', 'B5', 'B6', 'C5', 'C6'] entirely failing ['D5']
+Excluding D5 retrospectively gives 17 qualifying, 13 passing and 5 misses.
+main named uncovered, positive preview, immediate 15 0 9
+main pass uncovered, positive preview, immediate 9 0 15
+challenge named uncovered, positive preview, immediate 4 4 16
+challenge pass uncovered, positive preview, immediate 3 0 21
+Both tables agree. Last splits reproduce all 48 pass-bit costs and all singleton controls.
+44G qualifying passing starts 8 individual, 1 first response (D6). Only C5 needs witnesses.
+19 enumeration CPU stops on primary controls. 11 empty, 1 single and 7 multiple cost pairs.
+9 refusals across 3 preview inputs outside the binary criterion.

@@ -1,0 +1,46 @@
+ID  Qualifies  Answers  Punctual pass  Alternative preview (name, bit)
+A1  True       NNNYY    True           0, 0
+A2  True       YNNYN    True           1, 0
+A3  True       YYYYY    True           0, 0
+A4  True       NYYYY    False          0, 0
+A5  True       YNNYY    True           0, 0
+A6  True       YNNYY    True           0, 0
+B1  False      NNNYY    True           0, 0
+B2  True       YNNYN    True           2, 0
+B3  True       YYYYY    True           0, 0
+B4  True       NYYYY    False          0, 0
+B5  True       NNNYY    True           0, 0
+B6  True       NNNNN    True           None, None
+C1  False      NNNYY    True           0, 0
+C2  False      YNNYN    True           3, 0
+C3  True       YYYNN    True           None, 0
+C4  True       NYYYY    False          0, 0
+C5  True       NNNNN    True           None, None
+C6  True       NNNNN    True           None, None
+D1  False      NNNYY    True           0, 0
+D2  False      YNNYN    True           1, 0
+D3  False      YYYYY    True           0, 0
+D4  True       NYYYY    False          0, 0
+D5  True       NNNYY    True           0, 0
+D6  True       YYYYY    True           0, 0
+
+Matched all 120 archived judgments and all three SHA-256 commitments.
+Masks: 836 total, 483 legal {'reference': 217, 'punctual': 37, 'alternative': 229}
+
+Group       Clients  Punctual passes  Unsafe among passes
+Assigned         16               12                    4
+Open              8                8                    5
+Pooled           24               20                    9
+Qualifying       18               14                    6
+Qualifying misses, mixed: A1 B5 B6 C5 C6
+Qualifying misses, always failing: D5
+Qualifying service rules: {'P': 16, 'F': 2}
+
+Driver       Observation  Uncovered  Needs preview  Immediate
+punctual     name                15              0          9
+punctual     pass bit             9              0         15
+alternative  name                 4              4         16
+alternative  pass bit             3              0         21
+Named alternative preview in epochs: {'A2': 1, 'B2': 2, 'C2': 3, 'D2': 1}
+Qualifying covered alternatives needing preview: 2 of 14
+D5 withdrawal control: 28 masks unchanged, changed wall gives FILLER vs OVERLAP

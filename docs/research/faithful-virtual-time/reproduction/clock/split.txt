@@ -1,0 +1,7 @@
+driver partition elapsed.bits callbacks pending
+deadline single 3ff0000000000003 W 1
+deadline two 3ff0000000000003 W 1
+deadline three 3ff0000000000004 WR 0
+exact single 3ff0000000000003 W 1
+exact two 3ff0000000000003 W 1
+exact three 3ff0000000000003 W 1

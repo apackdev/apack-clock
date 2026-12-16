@@ -1,0 +1,10 @@
+Zero preview grid 2958 true 1582 false 1376
+Selected preview 0 true 4 false 4
+Selected preview 1 true 4 false 4
+Selected preview 2 true 4 false 4
+Selected preview 4 true 4 false 4
+Shape, direct quantified truth, game and both full histograms agreed.
+Raw slot enumeration and direct game including the discarded zero also agreed on first three at zero preview.
+Ordered translation SHA-256 8c4191d76f743b61218b25b0f46715cffccd977c86eb54d6f82ea9e5bb516783
+Two increasing orders turn the false universal unit clause into a win, histogram unchanged.
+Constant-letter substitution changes the histogram.

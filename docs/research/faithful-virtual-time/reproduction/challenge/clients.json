@@ -1,0 +1,782 @@
+{
+  "A1": {
+    "jobs": [["until", 4, 4], ["after", 3, 4]],
+    "program": [
+      "inspect",
+      2,
+      0,
+      [
+        "inspect",
+        4,
+        0,
+        ["stop", "keep_snapshot"],
+        ["inspect", 4, 1, ["stop", "erase_early"], ["stop", "erase_expired"]]
+      ],
+      ["inspect", 2, 1, ["stop", "erase_early"], ["stop", "erase_expired"]]
+    ],
+    "allow": ["keep_snapshot", "erase_expired"],
+    "reference": {"delay": 2, "rule": "P", "slots": [2, 3, 4], "tape": [[1, 1], [2, 4], [3, 4], [4, 4]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [3, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4]]},
+    "alternative": {"delay": 2, "rule": "P", "slots": [2, 4, 4], "tape": [[1, 1], [2, 4], [3, 4], [4, 4]]}
+  },
+  "A2": {
+    "jobs": [["after", 2, 3], ["until", 4, 6]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      ["inspect", 6, 1, ["stop", "no_restore"], ["stop", "use_archive"]],
+      ["withdraw", 3, 1, ["stop", "use_mirror"]]
+    ],
+    "allow": ["use_mirror", "use_archive"],
+    "reference": {"delay": 2, "rule": "P", "slots": [3, 4, 5, 6], "tape": [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 2, "rule": "P", "slots": [2, 4, 5, 6], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]}
+  },
+  "A3": {
+    "jobs": [["until", 4, 4], ["after", 3, 4], ["after", 5, 5]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "withdraw",
+          3,
+          2,
+          ["inspect", 5, 2, ["stop", "deferred"], ["stop", "protected_reclaim"]]
+        ],
+        [
+          "withdraw",
+          3,
+          2,
+          ["inspect", 5, 2, ["stop", "deferred"], ["stop", "protected_reclaim"]]
+        ]
+      ],
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "withdraw",
+          3,
+          2,
+          ["inspect", 5, 2, ["stop", "deferred"], ["stop", "protected_reclaim"]]
+        ],
+        ["inspect", 5, 2, ["stop", "missed_batch"], ["stop", "reclaimed"]]
+      ]
+    ],
+    "allow": ["reclaimed", "deferred"],
+    "reference": {"delay": 0, "rule": "P", "slots": [2, 4, 5], "tape": [[1, 1], [1, 4], [2, 4], [3, 4], [5, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [3, 4, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 3, 3, 5], "tape": [[1, 1], [2, 4], [5, 5], [5, 5], [6, 6]]}
+  },
+  "A4": {
+    "jobs": [["after", 3, 5], ["until", 4, 5]],
+    "program": [
+      "inspect",
+      2,
+      0,
+      [
+        "inspect",
+        5,
+        1,
+        ["inspect", 5, 0, ["stop", "missing_segment"], ["stop", "primary_only"]],
+        ["inspect", 5, 0, ["stop", "standby_only"], ["stop", "duplicate_append"]]
+      ],
+      [
+        "withdraw",
+        2,
+        1,
+        [
+          "inspect",
+          5,
+          1,
+          ["inspect", 5, 0, ["stop", "missing_segment"], ["stop", "primary_only"]],
+          ["inspect", 5, 0, ["stop", "standby_only"], ["stop", "duplicate_append"]]
+        ]
+      ]
+    ],
+    "allow": ["primary_only", "standby_only"],
+    "reference": {"delay": 0, "rule": "P", "slots": [4, 4], "tape": [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [3, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 1, "rule": "P", "slots": [4, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]}
+  },
+  "A5": {
+    "jobs": [["after", 2, 6], ["until", 3, 3], ["until", 5, 6]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        6,
+        2,
+        ["stop", "no_regular_booking"],
+        ["inspect", 6, 0, ["stop", "pack_unsettled"], ["stop", "compact_regular"]]
+      ],
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "inspect",
+          6,
+          2,
+          ["stop", "no_regular_booking"],
+          ["inspect", 6, 0, ["stop", "pack_unsettled"], ["stop", "compact_regular"]]
+        ],
+        ["withdraw", 3, 2, ["stop", "compact_discounted"]]
+      ]
+    ],
+    "allow": ["compact_discounted", "compact_regular"],
+    "reference": {"delay": 1, "rule": "P", "slots": [3, 4, 5, 6], "tape": [[1, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 3, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 2, "rule": "F", "slots": [3, 4, 5, 6], "tape": [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]}
+  },
+  "A6": {
+    "jobs": [["after", 2, 6], ["after", 4, 6], ["until", 4, 6]],
+    "program": [
+      "inspect",
+      2,
+      2,
+      [
+        "inspect",
+        4,
+        2,
+        [
+          "inspect",
+          6,
+          2,
+          ["stop", "close_pending"],
+          [
+            "inspect",
+            6,
+            1,
+            [
+              "withdraw",
+              6,
+              1,
+              ["inspect", 6, 0, ["stop", "no_restore_point"], ["stop", "retain_A"]]
+            ],
+            ["stop", "retain_B"]
+          ]
+        ],
+        [
+          "inspect",
+          4,
+          1,
+          [
+            "withdraw",
+            4,
+            1,
+            ["inspect", 4, 0, ["stop", "no_restore_point"], ["stop", "retain_A"]]
+          ],
+          ["stop", "retain_B"]
+        ]
+      ],
+      [
+        "inspect",
+        2,
+        1,
+        [
+          "withdraw",
+          2,
+          1,
+          ["inspect", 2, 0, ["stop", "no_restore_point"], ["stop", "retain_A"]]
+        ],
+        ["stop", "retain_B"]
+      ]
+    ],
+    "allow": ["retain_A", "retain_B"],
+    "reference": {"delay": 0, "rule": "P", "slots": [2, 4, 5], "tape": [[1, 1], [2, 2], [2, 3], [3, 4], [4, 5], [5, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 1, "rule": "P", "slots": [2, 3, 4, 5, 6], "tape": [[1, 1], [1, 5], [2, 5], [3, 6], [4, 7], [5, 8]]}
+  },
+  "B1": {
+    "jobs": [["until", 2, 4], ["after", 4, 4]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        4,
+        1,
+        ["inspect", 4, 0, ["stop", "unstaffed"], ["stop", "regular_only"]],
+        ["inspect", 4, 0, ["stop", "relief_only"], ["stop", "double_booked"]]
+      ],
+      ["withdraw", 3, 1, ["inspect", 4, 1, ["stop", "regular_only"], ["stop", "double_booked"]]]
+    ],
+    "allow": ["regular_only", "relief_only"],
+    "reference": {"delay": 0, "rule": "optional", "slots": [3, 4, 4], "tape": [[1, 1], [2, 1], [3, 2], [4, 3]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 4, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4]]}
+  },
+  "B2": {
+    "jobs": [["after", 1, 3], ["until", 4, 4], ["after", 3, 4]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      ["withdraw", 3, 1, ["withdraw", 3, 2, ["stop", "no_base"]]],
+      [
+        "inspect",
+        4,
+        1,
+        ["stop", "base_only"],
+        ["inspect", 4, 2, ["stop", "base_only"], ["stop", "full_group"]]
+      ]
+    ],
+    "allow": ["base_only", "full_group"],
+    "reference": {"delay": 2, "rule": "P", "slots": [1, 3, 4], "tape": [[1, 1], [2, 2], [3, 4], [4, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [1, 3, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [1, 2, 2], "tape": [[1, 1], [3, 4], [4, 5], [5, 6]]}
+  },
+  "B3": {
+    "jobs": [["until", 2, 3], ["after", 4, 5]],
+    "program": [
+      "inspect",
+      3,
+      1,
+      [
+        "inspect",
+        3,
+        0,
+        ["withdraw", 3, 1, ["stop", "room_held"]],
+        ["inspect", 5, 1, ["stop", "idle_room"], ["stop", "handover"]]
+      ],
+      ["stop", "early_entry"]
+    ],
+    "allow": ["handover"],
+    "reference": {"delay": 0, "rule": "P", "slots": [3, 5], "tape": [[1, 1], [2, 1], [3, 2], [3, 3], [4, 4]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 3, 5], "tape": [[1, 1], [2, 2], [4, 3], [5, 4], [6, 5]]}
+  },
+  "B4": {
+    "jobs": [["after", 2, 5], ["until", 4, 5], ["after", 5, 5]],
+    "program": [
+      "inspect",
+      5,
+      0,
+      [
+        "inspect",
+        5,
+        1,
+        ["inspect", 5, 2, ["stop", "all_walk_in"], ["stop", "one_reserved"]],
+        ["inspect", 5, 2, ["stop", "one_reserved"], ["stop", "quota_breach"]]
+      ],
+      [
+        "inspect",
+        5,
+        1,
+        ["inspect", 5, 2, ["stop", "one_reserved"], ["stop", "quota_breach"]],
+        ["stop", "quota_breach"]
+      ]
+    ],
+    "allow": ["all_walk_in", "one_reserved"],
+    "reference": {"delay": 0, "rule": "P", "slots": [2, 3, 5], "tape": [[1, 1], [2, 2], [3, 4], [4, 5], [5, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]}
+  },
+  "B5": {
+    "jobs": [["after", 3, 5], ["until", 3, 5], ["after", 4, 5]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "inspect",
+          5,
+          0,
+          [
+            "inspect",
+            5,
+            1,
+            ["stop", "old_pair"],
+            [
+              "inspect",
+              5,
+              2,
+              ["stop", "exposed_mismatch"],
+              ["withdraw", 5, 0, ["stop", "covered"]]
+            ]
+          ],
+          [
+            "inspect",
+            5,
+            1,
+            [
+              "inspect",
+              5,
+              2,
+              ["stop", "exposed_mismatch"],
+              ["withdraw", 5, 1, ["stop", "covered"]]
+            ],
+            ["withdraw", 5, 2, ["stop", "new_pair"]]
+          ]
+        ],
+        ["inspect", 3, 2, ["stop", "exposed_mismatch"], ["withdraw", 3, 0, ["stop", "covered"]]]
+      ],
+      [
+        "inspect",
+        3,
+        1,
+        ["inspect", 3, 2, ["stop", "exposed_mismatch"], ["withdraw", 3, 1, ["stop", "covered"]]],
+        ["withdraw", 3, 2, ["stop", "new_pair"]]
+      ]
+    ],
+    "allow": ["old_pair", "new_pair", "covered"],
+    "reference": {"delay": 1, "rule": "P", "slots": [2, 3, 4, 4, 5], "tape": [[1, 0], [2, 1], [3, 2], [4, 4], [5, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [3, 3, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 1, "rule": "F", "slots": [2, 3, 4, 4, 5], "tape": [[1, 1], [2, 2], [3, 4], [3, 4], [4, 5]]}
+  },
+  "B6": {
+    "jobs": [["until", 3, 6], ["after", 4, 6], ["until", 6, 6], ["after", 5, 6]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        4,
+        1,
+        [
+          "withdraw",
+          4,
+          1,
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "unassigned"],
+            ["inspect", 6, 2, ["stop", "original_booked"], ["stop", "original_too_late"]]
+          ]
+        ],
+        [
+          "withdraw",
+          4,
+          0,
+          ["inspect", 4, 3, ["stop", "standby_booked"], ["stop", "standby_too_late"]]
+        ]
+      ],
+      [
+        "withdraw",
+        3,
+        1,
+        ["inspect", 3, 2, ["stop", "original_booked"], ["stop", "original_too_late"]]
+      ]
+    ],
+    "allow": ["original_booked", "standby_booked"],
+    "reference": {"delay": 1, "rule": "F", "slots": [2, 3, 4, 5, 6, 6], "tape": [[1, 1], [2, 1], [3, 2], [4, 3], [5, 5], [6, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [3, 4, 5, 6], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 1, "rule": "P", "slots": [2, 4, 4, 5, 6], "tape": [[1, 1], [2, 2], [3, 3], [4, 3], [5, 4], [6, 5]]}
+  },
+  "C1": {
+    "jobs": [["after", 1, 2], ["until", 4, 5]],
+    "program": [
+      "inspect",
+      2,
+      0,
+      ["inspect", 5, 1, ["stop", "silent"], ["stop", "desktop_only"]],
+      ["withdraw", 2, 1, ["inspect", 5, 1, ["stop", "inline_only"], ["stop", "duplicate"]]]
+    ],
+    "allow": ["inline_only", "desktop_only"],
+    "reference": {"delay": 2, "rule": "P", "slots": [1, 2, 3, 4], "tape": [[1, 1], [2, 4], [3, 5], [4, 6], [5, 7]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [1, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 2, 4], "tape": [[1, 1], [2, 5], [3, 6], [4, 7], [5, 8]]}
+  },
+  "C2": {
+    "jobs": [["after", 2, 6], ["after", 3, 6]],
+    "program": [
+      "inspect",
+      6,
+      1,
+      ["inspect", 6, 0, ["stop", "single_step"], ["stop", "double_step"]],
+      ["inspect", 6, 0, ["stop", "skipped_repeat"], ["stop", "triple_step"]]
+    ],
+    "allow": ["single_step", "double_step", "triple_step"],
+    "reference": {"delay": 0, "rule": "optional", "slots": [4, 5, 6], "tape": [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 3], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 3], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]}
+  },
+  "C3": {
+    "jobs": [["until", 3, 3], ["after", 4, 7], ["after", 6, 7]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "withdraw",
+        3,
+        2,
+        [
+          "inspect",
+          7,
+          2,
+          ["inspect", 7, 1, ["stop", "blank_result"], ["stop", "direct_result"]],
+          ["stop", "unneeded_hold"]
+        ]
+      ],
+      [
+        "withdraw",
+        3,
+        1,
+        [
+          "inspect",
+          7,
+          1,
+          ["inspect", 7, 2, ["stop", "stuck_spinner"], ["stop", "held_then_shown"]],
+          ["stop", "cut_short"]
+        ]
+      ]
+    ],
+    "allow": ["held_then_shown", "direct_result"],
+    "reference": {"delay": 1, "rule": "P", "slots": [2, 3, 4, 5, 6, 7], "tape": [[1, 1], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [3, 4, 6], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [3, 4, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7]]}
+  },
+  "C4": {
+    "jobs": [["after", 2, 5], ["until", 4, 5]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "inspect",
+          5,
+          0,
+          ["inspect", 5, 1, ["stop", "stale_map"], ["stop", "shortcut_conflict"]],
+          ["inspect", 5, 1, ["stop", "shortcut_gap"], ["stop", "switched"]]
+        ],
+        ["stop", "shortcut_conflict"]
+      ],
+      ["inspect", 3, 1, ["stop", "shortcut_gap"], ["stop", "switched"]]
+    ],
+    "allow": ["switched"],
+    "reference": {"delay": 0, "rule": "P", "slots": [3, 4], "tape": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 0, "rule": "optional", "slots": [2, 2, 3, 4, 5], "tape": [[1, 1], [2, 4], [3, 5], [4, 6], [5, 7]]}
+  },
+  "C5": {
+    "jobs": [["after", 2, 3], ["until", 4, 5], ["after", 4, 5]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      ["withdraw", 3, 2, ["inspect", 5, 1, ["stop", "details"], ["stop", "full_player"]]],
+      [
+        "inspect",
+        3,
+        1,
+        ["withdraw", 3, 2, ["inspect", 5, 1, ["stop", "details"], ["stop", "confirm_live"]]],
+        ["inspect", 5, 2, ["stop", "full_player"], ["stop", "inline"]]
+      ]
+    ],
+    "allow": ["details", "confirm_live", "inline"],
+    "reference": {"delay": 1, "rule": "P", "slots": [2, 3, 4, 5], "tape": [[1, 1], [2, 2], [3, 5], [3, 5], [4, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 0, "rule": "P", "slots": [2, 2, 4, 5], "tape": [[1, 1], [2, 4], [2, 4], [3, 5], [4, 6]]}
+  },
+  "C6": {
+    "jobs": [["until", 2, 6], ["after", 3, 6]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "inspect",
+          6,
+          0,
+          ["inspect", 6, 1, ["stop", "silent"], ["stop", "single"]],
+          ["inspect", 6, 1, ["stop", "single"], ["stop", "together"]]
+        ],
+        ["inspect", 6, 0, ["stop", "single"], ["stop", "split"]]
+      ],
+      [
+        "inspect",
+        3,
+        1,
+        ["inspect", 6, 1, ["stop", "single"], ["stop", "split"]],
+        ["stop", "together"]
+      ]
+    ],
+    "allow": ["single", "together"],
+    "reference": {"delay": 2, "rule": "P", "slots": [2, 3, 4, 5, 6], "tape": [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 3], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 0, "rule": "P", "slots": [1, 4], "tape": [[1, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]}
+  },
+  "D1": {
+    "jobs": [["after", 2, 5], ["until", 3, 5]],
+    "program": [
+      "inspect",
+      3,
+      1,
+      ["withdraw", 3, 1, ["stop", "DEFER"]],
+      ["inspect", 3, 0, ["stop", "QUIET_VIOLATION"], ["stop", "RELEASE"]]
+    ],
+    "allow": ["DEFER", "RELEASE"],
+    "reference": {"delay": 1, "rule": "P", "slots": [3, 4, 5], "tape": [[1, 1], [1, 2], [1, 3], [2, 4], [3, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 3], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 2, "rule": "P", "slots": [2, 3, 4, 5], "tape": [[1, 1], [1, 3], [2, 4], [3, 5], [4, 6]]}
+  },
+  "D2": {
+    "jobs": [["until", 5, 5], ["after", 2, 5]],
+    "program": [
+      "inspect",
+      5,
+      1,
+      ["stop", "TOO_LITTLE_DATA"],
+      ["inspect", 5, 0, ["stop", "PRELIMINARY"], ["stop", "FINAL"]]
+    ],
+    "allow": ["FINAL", "PRELIMINARY"],
+    "reference": {"delay": 1, "rule": "F", "slots": [3, 4], "tape": [[1, 1], [1, 2], [2, 3], [3, 5], [4, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 1, "rule": "F", "slots": [2, 2], "tape": [[1, 1], [3, 5], [4, 6], [5, 7], [6, 8]]}
+  },
+  "D3": {
+    "jobs": [["after", 2, 5], ["until", 4, 5]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      ["withdraw", 3, 0, ["inspect", 5, 1, ["stop", "MISSED"], ["stop", "ONCE"]]],
+      ["withdraw", 3, 1, ["inspect", 5, 1, ["stop", "ONCE"], ["stop", "DUPLICATE"]]]
+    ],
+    "allow": ["ONCE"],
+    "reference": {"delay": 1, "rule": "P", "slots": [3, 5], "tape": [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 2, "rule": "P", "slots": [3, 4, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]}
+  },
+  "D4": {
+    "jobs": [["after", 4, 6], ["until", 5, 6], ["after", 6, 6]],
+    "program": [
+      "inspect",
+      2,
+      0,
+      [
+        "inspect",
+        2,
+        1,
+        [
+          "inspect",
+          2,
+          2,
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "OVERLOAD"]]
+            ]
+          ],
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "FIT"]]
+            ]
+          ]
+        ],
+        [
+          "inspect",
+          2,
+          2,
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "FIT"]]
+            ]
+          ],
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "FIT"]]
+            ]
+          ]
+        ]
+      ],
+      [
+        "inspect",
+        2,
+        1,
+        [
+          "inspect",
+          2,
+          2,
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "FIT"]]
+            ]
+          ],
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "FIT"]]
+            ]
+          ]
+        ],
+        [
+          "inspect",
+          2,
+          2,
+          [
+            "inspect",
+            6,
+            0,
+            ["stop", "INCOMPLETE"],
+            [
+              "inspect",
+              6,
+              1,
+              ["stop", "INCOMPLETE"],
+              ["inspect", 6, 2, ["stop", "INCOMPLETE"], ["stop", "FIT"]]
+            ]
+          ],
+          ["stop", "OVERLOAD"]
+        ]
+      ]
+    ],
+    "allow": ["FIT"],
+    "reference": {"delay": 0, "rule": "P", "slots": [3, 5, 5], "tape": [[1, 1], [2, 2], [4, 3], [5, 4], [6, 5], [7, 6]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [4, 5, 6], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]},
+    "alternative": {"delay": 0, "rule": "P", "slots": [4, 4, 6], "tape": [[1, 1], [2, 2], [3, 4], [4, 5], [5, 6], [6, 7]]}
+  },
+  "D5": {
+    "jobs": [["until", 2, 4], ["after", 3, 4]],
+    "program": [
+      "inspect",
+      2,
+      0,
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "inspect",
+          4,
+          0,
+          ["inspect", 4, 1, ["stop", "SILENCE"], ["stop", "FILLER"]],
+          ["inspect", 4, 1, ["stop", "PROGRAM"], ["stop", "OVERLAP"]]
+        ],
+        ["withdraw", 3, 0, ["inspect", 4, 0, ["stop", "FILLER"], ["stop", "OVERLAP"]]]
+      ],
+      ["withdraw", 2, 1, ["inspect", 4, 1, ["stop", "PROGRAM"], ["stop", "OVERLAP"]]]
+    ],
+    "allow": ["PROGRAM", "FILLER"],
+    "reference": {"delay": 1, "rule": "P", "slots": [1, 3, 4], "tape": [[1, 1], [2, 1], [3, 2], [4, 4]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 3], "tape": [[1, 1], [2, 2], [3, 3], [4, 4]]},
+    "alternative": {"delay": 0, "rule": "P", "slots": [2, 3, 3, 4], "tape": [[1, 1], [2, 1], [3, 2], [4, 4]]}
+  },
+  "D6": {
+    "jobs": [["after", 2, 5], ["until", 3, 5], ["after", 4, 5]],
+    "program": [
+      "inspect",
+      3,
+      0,
+      [
+        "inspect",
+        5,
+        0,
+        [
+          "inspect",
+          5,
+          1,
+          ["stop", "DEFER"],
+          ["inspect", 5, 2, ["stop", "DEFER"], ["stop", "REBUILD_A"]]
+        ],
+        [
+          "inspect",
+          5,
+          1,
+          ["inspect", 5, 2, ["stop", "DEFER"], ["stop", "REBUILD_B"]],
+          ["stop", "DIRECT"]
+        ]
+      ],
+      [
+        "inspect",
+        3,
+        1,
+        [
+          "inspect",
+          5,
+          0,
+          [
+            "inspect",
+            5,
+            1,
+            ["stop", "DEFER"],
+            ["inspect", 5, 2, ["stop", "DEFER"], ["stop", "REBUILD_A"]]
+          ],
+          [
+            "inspect",
+            5,
+            1,
+            ["inspect", 5, 2, ["stop", "DEFER"], ["stop", "REBUILD_B"]],
+            ["stop", "DIRECT"]
+          ]
+        ],
+        ["withdraw", 3, 2, ["stop", "DIRECT"]]
+      ]
+    ],
+    "allow": ["DIRECT", "REBUILD_A", "REBUILD_B"],
+    "reference": {"delay": 1, "rule": "F", "slots": [1, 2, 4, 5], "tape": [[1, 1], [2, 2], [2, 2], [3, 3], [4, 5]]},
+    "punctual": {"delay": 0, "rule": "P", "slots": [2, 3, 4], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]},
+    "alternative": {"delay": 1, "rule": "F", "slots": [2, 4, 5], "tape": [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]}
+  }
+}

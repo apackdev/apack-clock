@@ -1,0 +1,7 @@
+Depth 1 full binary trees up to sibling swaps 6 histograms 6 no ambiguity of mutual type.
+Depth 2 full binary trees up to sibling swaps 21 histograms 21 no ambiguity of mutual type.
+Depth 3 full binary trees up to sibling swaps 231 histograms 228 no ambiguity of mutual type.
+Depth 4 incomparable F and G. Depth 5 ordered (G,F) and (G,G) with common skip child.
+Earlier four-tree comparison at spacing 1 all 16 equal histograms, only diagonal wins below spacing.
+Earlier four-tree comparison at spacing 3 all 16 equal histograms, only diagonal wins below spacing.
+Six-job minimum preview equals spacing for both clients at 1, 2, 3, 7, 11.

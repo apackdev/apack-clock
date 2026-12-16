@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Angel J Santiago">
+<title>Reproduce the results</title>
+<style>
+*{box-sizing:border-box}html{color:#1d2b35;background:#fcfcfa}
+body{margin:0;font:1.13rem/1.57 Georgia,serif}
+nav,small,table{font: .93rem/1.52 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;background:#edf2f0;padding:2.4rem 1.3rem;width:16rem;overflow:auto}
+nav a{display:block;padding:.37rem 0;text-decoration:none}
+nav strong{display:block;margin:0 0 1.4em;border-bottom:1px solid #8fa8ac;padding-bottom:.7em}
+nav details{margin-left:.65rem;font-size:.83rem}summary{cursor:pointer}
+main{margin-left:16rem;padding:0 4.5vw}
+article{min-width:0;max-width:49rem;margin:auto;padding:3.3rem 0 4rem;border-top:2px solid #498682}
+h1,h2,h3{line-height:1.18;color:#162f46;text-wrap:balance}
+h1{font-size:2.35rem;letter-spacing:-.025em;margin:.6em 0}
+h2{scroll-margin-top:1rem;font-size:1.7rem;margin:1.9em 0 .6em}h3{font-size:1.32rem;margin:1.4em 0 .4em;color:#085f61}
+#article h1+p{font-size:1.45rem;color:#085f61}
+#article h1+p+p,#article h1+p+p+p,article:not(#article) h1+p{font: .96rem/1.55 system-ui,sans-serif}
+a{color:#006764;text-underline-offset:.18rem;text-decoration-thickness:1px}
+a:focus,a:hover{color:#883829;text-decoration:underline}
+p,li,td,th,h2,h3{overflow-wrap:anywhere}li{margin:.5rem 0}
+code{font-size:.88em;background:#eef2ee;padding:.1em .22em}
+.wrap,pre,math[display=block]{max-width:100%;overflow-x:auto;margin:1.4rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #198078;background:#edf4f2;padding:.9rem 1rem;font: .95rem/1.52 ui-monospace,monospace}
+pre code{white-space:inherit;background:transparent;padding:0;font:inherit}pre .kw,pre .cf,pre .im{color:#704323;font-weight:600}pre .st{color:#00675a}
+pre .fu,pre .bu{color:#294d83}pre .co{color:#526466}
+nav details .case{border-left:1px solid #83a7a3;padding:.2em 0 .2em .65em}
+table{width:100%;border-collapse:collapse}th,td{padding:.55rem .72rem;vertical-align:top;text-align:left}
+td{border-bottom:1px solid #bccfcc}th{background:#e4eeeb;color:#163941}
+tr:nth-child(even){background:#f3f6f5}
+math[display=inline]{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}math{font-family:"STIX Two Math","Latin Modern Math",math}
+@media(max-width:58rem){nav{position:static;width:auto;padding:1rem 5vw}nav a{display:inline-block;margin-right:1em}nav details{margin:0}main{margin:0}article{padding-top:1.3rem}h1{font-size:2rem}table{min-width:31rem} nav strong{margin:0 0 .5rem}nav details{display:none}}
+@media(max-width:38rem){pre{font-size:.84rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem .6rem}pre code{white-space:inherit}}
+@media print{nav,small{display:none}main{margin:0;padding:0}article{border:0;break-before:page;padding:0}body{font-size:11pt}table{font-size:9pt}tr{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
+</style></head><body>
+<nav><strong>Virtual time</strong><a href="../index.html">Reading room</a><a href="../paper/reading.html">Article and proofs</a><a href="README.md">Markdown source</a></nav><main><article>
+<h1 id="reproduce-the-results">Reproduce the results</h1>
+<p>Extract the complete archive. Open a terminal in the directory containing <code>index.html</code> and <code>verify.py</code>. Use Python 3.14.4 and Node 24.16.0 for the tested configuration. Leave Python assertions enabled. Node must support TypeScript stripping. The standard check uses no network, installation, browser or system timers to decide which schedule wins.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-B</span> verify.py <span class="at">--integrity-only</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-B</span> verify.py</span></code></pre></div>
+<p>The first command checks the file list, hashes and relative links. The second also runs the computations below and compares their results with the included records. It prints <code>OK</code> on success and exits with an error on a mismatch. Keep generated files outside this folder. A hash detects changes relative to a trusted copy of the manifest. Use the separate archive checksum to check the download before extraction.</p>
+<h2 id="start-with-the-110-ms-reply">Start with the 110 ms reply</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> reproduction/clock/request.mjs</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> reproduction/clock/precision.mjs</span></code></pre></div>
+<p>In the first program, answer the same question for three schedules. Does the client start a second attempt? Punctual service gives a retry. Delaying the wake lets the first reply win if the client acts on it first. Delivering the overdue timeout first can still lead to a retry. See the <a href="../paper/request.md">ordering and reaction details</a>. The second program tests what the public readings reveal about a strict deadline.</p>
+<h2 id="what-the-checker-repeats">What the checker repeats</h2>
+<div class="wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Computation</th>
+<th>What to compare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="clock/">Pinned clock</a></td>
+<td><a href="clock/request.txt">Request traces</a>, <a href="clock/precision.txt">precision controls</a>, <a href="clock/duration.txt">duration</a>, <a href="clock/partition.txt">partitions</a>, <a href="clock/authorization.txt">authorization</a>, <a href="clock/split.txt">split driver</a> and <a href="clock/example.txt">arithmetic frontier</a></td>
+</tr>
+<tr>
+<td><a href="../developer/README.md">Developer examples</a></td>
+<td>The attempt and autosave tests, timeout schedules, three-slot runs, retry logs and the printed examples in the article and field guide</td>
+</tr>
+<tr>
+<td><a href="math/README.md">Independent finite calculations</a></td>
+<td>Four minimax layouts, the asymmetric replay game and the effect of grouping outcomes</td>
+</tr>
+<tr>
+<td><a href="theory/45A/">Theorem checks</a></td>
+<td>Type counts, short witnesses, two JavaScript realizations and bounded instances of a quantified reduction. Also <a href="theory/49/boundaries.txt">service boundaries</a>, <a href="theory/45/retry.txt">retry decisions</a> and a <a href="theory/17B/example.json">separating probe</a></td>
+</tr>
+<tr>
+<td><a href="challenge/README.md">24 applications</a></td>
+<td>Reconstruct the 483 legal histories from 836 masks. Recompute the 120 answers and retain the original eligibility decisions</td>
+</tr>
+<tr>
+<td><a href="methods/README.md">Seven methods</a></td>
+<td>Compare 840 answer objects, validate 120 certificates and check their aggregate digest</td>
+</tr>
+</tbody>
+</table></div>
+<p>The folders under <code>theory</code> preserve the import layout of the checked programs. A finite computation can expose a false assertion. The <a href="../paper/README.md">proofs</a> give the general arguments. The <a href="../paper/evidence.md">study record</a> distinguishes prospective predictions from examples chosen after observing results.</p>
+<h2 id="which-clock-runs">Which clock runs?</h2>
+<p><a href="package.json">package.json</a> maps the six public entry points of <code>@apackdev/clock</code> to the <a href="vendor/src/">included TypeScript</a>. This private module map exercises the pinned implementation without a registry. The <a href="vendor/docs/technical-report/experiments/experiment-c/consumer.ts">experiment C client</a> and <a href="vendor/docs/temporal-contract.md">contract</a> come from the same commit. The shipped clock files retain their original licenses. A separate comparison with a locally compiled and packed checkout reproduced the clock traces. For that additional workflow see the <a href="../developer/README.md">developer build instructions</a>.</p>
+<h2 id="limits-and-optional-builds">Limits and optional builds</h2>
+<p>The challenge replay reconstructs answers from the submitted programs. It accepts the archived relatedness assessments as inputs. It does not rerun commissioning, assess independence, recreate a forecast date, repeat the process race, reproduce historical resource measurements or estimate production frequencies. The historical studies are summarized in the supplement. This archive carries the selected computations listed above.</p>
+<p>To rebuild the research HTML, run <code>python3 -B paper/build.py</code> and redirect stdout outside this folder. Use Pandoc 3.14. The unchanged file should match <a href="../paper/reading.html">reading.html</a>. To compare the PDF, run <code>python3 -B paper/pages.py</code> with pypdf, ReportLab, Poppler, Pandoc, Tectonic with its cached bundle and the STIXGeneral, STIX Two Math and Menlo fonts. This compares page text, external destinations and all 20 rendered pages at 96 dpi on the build system. PDF metadata and font rendering can vary across systems. The <a href="../developer/README.md">developer build</a> has its own layout checks and optional live browser examples.</p>
+
+</article></main></body></html>

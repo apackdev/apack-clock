@@ -1,0 +1,10 @@
+default two advances and fully served [1,2] E/-
+default [1,1,2] masks 0..7 -/- E/- E/- E/- -/E E/- E/- E/-
+default [1,2,2] masks 0..7 -/- E/- -/E E/- -/E E/- -/ER E/-
+deadline two advances and fully served [1,2] E/-
+deadline [1,1,2] masks 0..7 -/- E/- E/- E/- -/E E/- E/- E/-
+deadline [1,2,2] masks 0..7 -/- E/- -/E E/- -/E E/- -/ER E/-
+exact two advances and fully served [1,2] E/-
+exact [1,1,2] masks 0..7 -/- E/- E/- E/- -/E E/- E/- E/-
+exact [1,2,2] masks 0..7 -/- E/- -/E E/- -/E E/- -/ER E/-
+Seven legal masks per three-slot calendar. Only skip, try, try at [1,2,2] retries.

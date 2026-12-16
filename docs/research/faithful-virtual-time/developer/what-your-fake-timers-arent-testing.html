@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Angel J Santiago">
+<meta name="description" content="Your JavaScript client starts a 100 ms timer. The download takes 90 ms and parsing takes another 20. Will the client retry?">
+<title>What Your Fake Timers Aren’t Testing | What a Virtual Clock Must Preserve</title>
+<style>
+/* Screen and print share an article and every worked answer. */
+:root{--paper:#fffcf5;--ink:#152f3a;--grey:#445e63;--rule:#c3cec6;--green:#076b63;--red:#af3f23;--foam:#e6f1ec;--sans:"Helvetica Neue",Arial,sans-serif;--mono:Menlo,Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);scroll-padding-top:2rem;-webkit-text-size-adjust:100%}
+body{margin:0;font:1.21rem/1.6 var(--serif)}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:.19em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ba4f19;outline-offset:4px}
+main{max-width:43rem;margin:0 auto}
+section{padding:3.8rem 0 2.9rem}
+section+section{border-top:1px solid var(--rule)}
+h1,h2,h3,p,figure,pre{margin:0 0 1.03em}
+h1,h2,h3{font-weight:normal;letter-spacing:-.042em;line-height:1.07;text-wrap:balance}
+h1{font-size:3.45rem;margin:.33em 0}
+h2{font-size:2.83rem;margin:.39em 0 .61em}
+h3{font:700 1.24rem/1.23 var(--sans);letter-spacing:-.018em;margin:1.6em 0 .6em;color:var(--green)}
+p{orphans:2;widows:2}
+p:last-child{margin-bottom:0}
+.author,figcaption,.caption,.aside,footer,.kicker,.nav,.widget,.pairs,table{font:normal 1rem/1.48 var(--sans)}
+.author{font-weight:650;margin-bottom:1.7em}
+.author span{font-weight:400;color:var(--grey);margin-left:.6em}
+.kicker{font-weight:700;letter-spacing:.128em;color:var(--green);font-size:.74rem;text-transform:uppercase}
+.intro{font-size:1.26em;line-height:1.41;letter-spacing:-.014em}
+.pull{font:normal 1.44em/1.25 var(--serif);letter-spacing:-.026em;color:var(--green);margin:1.08em 0 .76em;max-width:25em;text-wrap:pretty}
+.aside{color:var(--grey);padding:1em 0 0 1.2em;margin:1.45em 0;border-top:1px solid var(--rule);position:relative}
+.aside::before{content:"";width:.55em;height:.55em;background:var(--red);border-radius:50%;position:absolute;left:0;top:1.42em}
+code,.pairs{font-family:var(--mono);font-size:.85em}
+code{overflow-wrap:anywhere}
+pre{font: .95rem/1.63 var(--mono);white-space:pre-wrap;color:#143b45;background:#e8f0eb;padding:1.02em 1.25em;border-left:3px solid #08756e;tab-size:2}
+pre code{font-size:inherit}
+pre.diff{padding:0;background:none;border:0;line-height:0}
+.diff del,.diff ins{display:block;text-decoration:none;line-height:1.5;background:#fceadf;color:#86341c;padding:.44em 1em}
+.diff ins{background:#deefe8;color:#08594f}
+sup{line-height:0}
+figure{margin:1.38em auto}
+svg{display:block;width:100%;height:auto}
+.labels{font:600 19px var(--sans);fill:var(--ink)}
+.minor{font:500 17px var(--sans);fill:var(--grey)}
+.nums{font:700 23px var(--mono);fill:var(--ink)}
+.letter{font:700 19px var(--mono);text-anchor:middle;fill:white}
+.teal{fill:#08756e}.red{fill:#b94528}.ink{fill:var(--ink)}
+.rule,.dash{stroke:#949f99;stroke-width:1.6;fill:none}.dash{stroke-dasharray:4 5}
+figcaption,.caption{font-size:.94rem;color:var(--grey);margin:.9em 0}
+.pairs{display:flex;justify-content:space-around;background:var(--foam);padding:.6em .1em;gap:.3em;color:var(--green);flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:1.05rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.47em .57em;border-bottom:1px solid var(--rule)}
+td:not(:first-child){font-family:var(--mono);font-size:.93em}
+th{font-weight:650;color:var(--green);border-top:2px solid var(--green);background:#ecf3ee}
+tr.emph{background:#f9e6cb}
+footer{font-size:.8rem;color:var(--grey);margin-top:2.5em;padding-top:1em;border-top:1px solid var(--rule)}
+.nav{position:fixed;left:max(1.3rem,calc(50vw - 39rem));top:3.75rem;width:15.3rem;font-size:.88rem;line-height:1.33;max-height:85vh;overflow:auto}
+.nav a{display:block;text-decoration:none;color:var(--grey);padding:.54rem .5rem .54rem .8rem;border-left:2px solid var(--rule)}
+.nav a::before{content:attr(data-index);margin-right:.72rem;color:var(--green);font: .77rem var(--mono)}
+.nav a:hover,.nav a[aria-current]{color:var(--ink);border-color:var(--red);background:#f6efe4}
+.nav summary{cursor:pointer;font-size:.77rem;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--green);margin:0 0 .8rem}
+.nav details:not([open]) summary{margin:0}
+.jump{position:fixed;bottom:1rem;right:1rem;font: .9rem var(--sans);background:var(--paper);border:1px solid var(--rule);padding:.5rem .7rem;text-decoration:none}
+.widget:empty{display:none}
+.widget{margin:1.5rem 0;padding:1.3em 1.32em;background:var(--foam);color:var(--ink);border-radius:.36em}
+.widget h3{margin:0 0 .6em;color:var(--ink);font-size:1.15em}
+.widget button{font:600 .96em/1.3 var(--sans);min-height:44px;padding:.62em .9em;cursor:pointer;border:1px solid #779993;border-radius:6px;color:#104948;background:var(--paper)}
+.widget button:hover{border-color:var(--ink)}
+.widget button[aria-pressed=true]{background:#105d59;border-color:#105d59;color:white}
+.widget .buttons{display:flex;flex-wrap:wrap;gap:.5em;margin:.6em 0}
+.widget .row{margin:.78em 0 0}
+.widget .label{font-weight:650;font-size:.92em}
+.widget [role=status]{padding-top:.83em;margin:.93em 0 0;border-top:1px solid #b3cec3}
+.widget [role=status]:empty{display:none}
+.widget a{display:inline-block;margin-top:.9em;font-size:.91em}
+.widget code{white-space:pre-wrap;font-weight:600;font-size:1em;color:var(--ink)}
+@media screen and (max-width:1240px){
+ .nav{position:static;margin:1.5rem auto 0;width:min(43rem,90vw)}
+ .nav details[open] summary{margin-bottom:.7rem}
+ .nav summary{padding:.4rem 0}
+ .nav details[open] div{display:grid;grid-template-columns:1fr 1fr}
+ #start{padding-top:1.75rem}
+ .jump{display:none}
+}
+@media screen and (min-width:1241px) and (max-width:1370px){main{margin-left:calc(50% - 19rem)}}
+@media screen and (max-width:780px){
+ main,.nav{width:90vw}
+ body{font-size:1.1rem;line-height:1.53}
+ h1{font-size:clamp(2.28rem,9.5vw,3.3rem)}
+ h2{font-size:clamp(2.07rem,8vw,2.8rem)}
+ .intro{font-size:1.17em}
+ .author{font-size:.91rem}
+ .author span{display:block;margin:0}
+ pre{font-size:clamp(.8rem,3.4vw,.97rem);padding:.83em}
+ .pairs{font-size:clamp(.74rem,3.4vw,.92rem)}
+ th,td{font-size:.91em;padding:.44em}
+ .widget{padding:1.06em}
+ .widget button{font-size:.92em}
+ section{padding:2.4rem 0 1.9rem}
+ .nav details[open] div{grid-template-columns:1fr}
+ .nav a{padding:.76rem}
+ .pull{font-size:1.32em}
+ .kicker{letter-spacing:.088em;line-height:1.68}
+}
+@page{margin:.72in .82in .78in;
+ @bottom-right{content:counter(page);font:700 9pt Helvetica;color:#08756e}
+ @bottom-left{content:"WHAT YOUR FAKE TIMERS AREN’T TESTING    /    ANGEL J SANTIAGO";font:8pt Helvetica;color:#425b66}
+}
+@media print{
+ html{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .nav,.jump,.widget{display:none!important}
+ main{max-width:6.48in;margin:0 auto}
+ section,section+section{margin:0;padding:0;border:0;display:flow-root}
+ section+section{break-before:page}
+ body{font:11.7pt/1.39 var(--serif)}
+ p{margin-bottom:.78em}
+ h1{font-size:32pt}
+ h2{font-size:25pt;margin:.34em 0 .53em}
+ h3{font-size:13pt;margin:1em 0 .5em}
+ .kicker{font-size:8.1pt}
+ .intro{font-size:14pt;line-height:1.32}
+ .author{font-size:9.5pt;margin-bottom:1em}
+ .pull{font-size:16.3pt;margin:.72em 0}
+ .aside{font-size:10.4pt;line-height:1.36;margin:.95em 0 .3em}
+ pre{font-size:9.4pt;line-height:1.43;padding:.82em 1em}
+ figure{margin:1em 0}
+ figure svg{max-width:5.94in;margin:auto}
+ figcaption,.caption{font-size:9.6pt;line-height:1.27;margin:.75em 0}
+ .pairs{font-size:10pt}
+ table{font-size:10.4pt}
+ th,td{padding:.37em .6em}
+ tr.emph{background:transparent}
+ footer{font-size:8.8pt;line-height:1.31;margin-top:1.3em}
+ figure,table,pre{break-inside:avoid}
+}
+
+.further{font:.92rem/1.8 var(--sans);background:var(--foam);padding:.92rem 1rem;margin-top:2em}
+.further a{white-space:nowrap}
+#queue{border-top:4px solid var(--green);margin-top:1.2em}
+.nav a[data-index="08"]{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.8rem}
+.nav a:nth-child(n+8){font-size:.93em}
+.nav a:nth-child(n+8)::before{content:"+";padding-left:.2em;margin-right:1.1rem}
+.pull{text-wrap:balance}
+@media screen and (max-width:780px){
+ .further{display:grid}
+}
+@media print{
+ #queue{border:0;margin-top:0}
+ .further{font-size:9.5pt;margin:1.1em 0 .5em;padding:.58em}
+ #finish footer{margin-top:.78em}
+ #queue svg{max-width:4.92in}
+ #replay svg{max-width:5.53in}
+ #digits svg{max-width:5.64in}
+ #three svg{max-width:5.39in}
+ #queue,#three,#practice,#replay,#schedules{font-size:11.4pt;line-height:1.35}
+ :is(#queue,#three,#practice,#replay,#schedules) p{margin-bottom:.68em}
+}
+
+h1 span{display:block}
+@media screen and (max-width:610px){h1 span{display:inline}}
+.plain{font:600 .88rem var(--sans);color:var(--green);cursor:pointer;background:none;border:1px solid var(--rule);padding:.72em 1em;min-height:44px;border-radius:5px;margin:1em 0 .4em}
+.plain:hover{border-color:var(--green)}
+.solution>p:last-child{margin-bottom:1em}
+@media screen{
+ .plain-reading .widget{display:none}
+}
+@media print{
+ .plain{display:none}
+ #start p{margin-bottom:.75em}
+ #start .author{margin-bottom:1.25em}
+ #evidence,#three{font-size:11.35pt;line-height:1.34}
+ #three svg{max-width:5.1in}
+ #queue figure{margin:.8em 0}
+ #queue .solution p:last-child{margin-bottom:0}
+ #queue svg{max-width:4.48in}
+ #queue pre{font-size:9.15pt}
+ #send{font-size:11.45pt;line-height:1.35}
+}
+@media print{
+ #digits{font-size:11.4pt;line-height:1.36}
+ #digits svg{max-width:5.4in}
+}
+
+#start .pull{font-style:italic;border-left:2px solid var(--red);padding-left:.65em}
+#start .intro{text-wrap:balance}
+#start :is(.ms,.at){color:#893819;background:#f8e6d6;font-weight:600}
+#start .alt{display:none}
+@media screen{
+ body:not(.plain-reading) #start.free .at{display:none}
+ body:not(.plain-reading) #start.free .alt{display:inline}
+}
+@media screen and (max-width:480px){
+ #start pre{font-size:clamp(.75rem,3.2vw,.96rem);padding:.88em .65em;letter-spacing:-.012em}
+}
+@media screen and (max-width:368px){
+ #start pre{padding-inline:.36em;letter-spacing:clamp(-.07em,calc(2vw - 7.28px),0px)}
+}
+#start .pull code{font-style:normal;font-size:.8em}
+.console-runs{display:grid;grid-template-columns:1fr 1fr;gap:.85em}
+.console-runs samp{font-family:var(--mono)}
+.console-runs b{color:var(--green)}
+@media print{
+ #timeout .console-runs pre{line-height:1.29;padding:.42em 1em}
+ #timeout .decode{margin:.7em auto}
+}
+#race .row:first-of-type button{min-width:7rem}
+@media print{
+ :is(#timeout,#advance){font-size:11.55pt;line-height:1.345}
+ :is(#timeout,#advance) p{margin-bottom:.71em}
+ #advance .pull{font-size:15.4pt;max-width:26em}
+}
+@media print{
+ #start pre{padding:.5em 1em;line-height:1.27;margin-bottom:.64em}
+ #start h3{margin:.72em 0 .42em}
+ #start .pull{margin:.46em 0 0;font-size:15.4pt;max-width:100%}
+ #start .intro{margin-bottom:.6em}
+ #start p{margin-bottom:.65em}
+ #start .author{margin-bottom:.92em}
+ #start h1{margin:.25em 0}
+}
+@media print{
+ #rule,#history,#finish{font-size:11.45pt;line-height:1.36}
+ :is(#rule,#history,#finish,#evidence,#digits) p{margin-bottom:.68em}
+ #evidence svg{max-width:5.4in}
+ #replay svg{max-width:5.22in}
+ #history svg{max-width:5.45in}
+}
+
+.watch{max-width:36rem}
+.attempt-title{font:700 17px var(--sans);fill:var(--green);letter-spacing:2.4px}
+.attempt-ms{font:700 21px var(--mono)}
+.attempt-event{font:550 22px var(--sans);fill:var(--ink)}
+@media print{
+ .watch{margin:.44em auto .54em}
+ .watch svg{max-width:4.65in}
+ #advance svg{max-width:5.35in}
+ :is(#timeout,#advance) pre{padding:.6em .95em;margin-bottom:.82em}
+}
+
+#race [data-outcome]{white-space:pre-wrap;padding:.8em 1em;border-top:0;border-left:3px solid var(--green);background:var(--paper)}
+#race [data-outcome=timer]{border-color:var(--red)}
+#race button:disabled{cursor:wait}
+#race [data-outcome] code{display:block;margin-bottom:.65em;color:var(--green)}
+@media screen and (max-width:360px){#race [data-outcome]{font-size:.94em;padding:.76em}}
+@media print{
+ #advance figure{margin:.56em 0}
+ :is(#timeout,#advance) h3{margin:.74em 0 .54em}
+ :is(#timeout,#advance) .aside{margin:.78em 0 0}
+}
+
+</style>
+</head>
+<body id="top">
+<nav class="nav" aria-label="Sections"><details><summary>Contents</summary><div><a href="#start" data-index="01">The 110 ms result</a><a href="#timeout" data-index="02">Why the timer can lose</a><a href="#advance" data-index="03">Inside advance()</a><a href="#rule" data-index="04">What counts as late?</a><a href="#slots" data-index="05">Too late to cancel</a><a href="#practice" data-index="06">An autosave bug</a><a href="#finish" data-index="07">The same 110 ms</a><a href="#queue" data-index="08">The cached zero</a><a href="#schedules" data-index="09">Four passing tests</a><a href="#send" data-index="10">Did we send it?</a><a href="#replay" data-index="11">Replaying a bug</a><a href="#three" data-index="12">Three possible answers</a><a href="#history" data-index="13">What the clock remembers</a><a href="#digits" data-index="14">Rounding at 100 ms</a><a href="#evidence" data-index="15">What the study found</a></div></details></nav>
+<main>
+<!-- Each section starts a new print page. data-note spans also appear in the source key. -->
+<section id="start" data-nav="The 110 ms result">
+  <div class="kicker">JavaScript &nbsp; / &nbsp; Testing asynchronous code</div>
+  <h1>What Your Fake Timers <span>Aren’t Testing</span></h1>
+  <p class="author">Angel J Santiago <span>Independent Researcher</span></p>
+  <p class="intro">Your JavaScript client starts a 100&nbsp;ms timer when it sends a request. The browser has every byte of the response by 90&nbsp;ms. Can the request still time out?</p>
+  <p>The server has done its part, but the client is waiting for the parsed JSON. If parsing takes another 20&nbsp;ms, the result won’t be ready until <b>110&nbsp;ms</b>.</p>
+  <p>You want the client to ignore that late result and try again. In your test, a Promise stands in for the download and parsing. You resolve it at 110&nbsp;ms.</p>
+  <p>The client retries at 150&nbsp;ms and succeeds 25&nbsp;ms later. Your test passes because the caller gets the result from the <em>second</em> attempt.</p>
+  <figure class="watch">
+    <svg viewBox="0 0 560 190" role="img" aria-label="First attempt with the fake clock. At 100 ms the timer comes due. Also at 100 ms the client gives up. At 110 ms the client ignores the result.">
+      <ellipse cx="96" cy="180" rx="81" ry="7" fill="#e0daca"/>
+      <g transform="rotate(-12 95 105)">
+        <circle cx="95" cy="28" r="23" fill="none" stroke="#15434a" stroke-width="5"/>
+        <path d="M73 28a22 22 0 0 1 40-12" stroke="#70ab9c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M89 33V17h12v16" fill="#20545a"/>
+        <rect x="78" y="11" width="34" height="14" rx="4" fill="#133946"/>
+        <rect x="79" y="11" width="31" height="10" rx="3" fill="#318776"/>
+        <path d="M85 13v6m5-6v6m5-6v6m5-6v6m5-6v6" stroke="#8ccab1" stroke-width="2"/>
+        <g transform="rotate(44 95 105)">
+          <rect x="87" y="23" width="16" height="17" rx="3" fill="#173844"/>
+          <rect x="82" y="16" width="26" height="11" rx="3" fill="#ad4224"/>
+          <rect x="83" y="15" width="23" height="7" rx="3" fill="#e7794f"/>
+        </g>
+        <circle cx="96" cy="108" r="74" fill="#113d42"/>
+        <circle cx="95" cy="104" r="74" fill="#087166"/>
+        <path d="M25 105a70 70 0 0 1 105-61" stroke="#7cbea8" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <circle cx="95" cy="104" r="63.5" fill="#fbf6e7" stroke="#144949" stroke-width="3.4"/>
+        <path d="M36 103a59 59 0 0 1 110-30 61 61 0 0 0-108 41Z" fill="#ded6bd"/>
+        <g transform="translate(95 104) rotate(12)">
+          <path d="M0 0V-59A59 59 0 0 1 29.5-51.1Z" fill="#f8c7ab"/>
+          <path d="M0-58A58 58 0 0 1 29-50.23" stroke="#c14824" stroke-width="5" fill="none"/>
+          <g stroke="#517475" stroke-width="1.5"><path d="M0-56v4" transform="rotate(6)"/><path d="M0-56v4" transform="rotate(12)"/><path d="M0-56v4" transform="rotate(18)"/><path d="M0-56v4" transform="rotate(24)"/><path d="M0-56v4" transform="rotate(36)"/><path d="M0-56v4" transform="rotate(42)"/><path d="M0-56v4" transform="rotate(48)"/><path d="M0-56v4" transform="rotate(54)"/><path d="M0-56v4" transform="rotate(66)"/><path d="M0-56v4" transform="rotate(72)"/><path d="M0-56v4" transform="rotate(78)"/><path d="M0-56v4" transform="rotate(84)"/><path d="M0-56v4" transform="rotate(96)"/><path d="M0-56v4" transform="rotate(102)"/><path d="M0-56v4" transform="rotate(108)"/><path d="M0-56v4" transform="rotate(114)"/><path d="M0-56v4" transform="rotate(126)"/><path d="M0-56v4" transform="rotate(132)"/><path d="M0-56v4" transform="rotate(138)"/><path d="M0-56v4" transform="rotate(144)"/><path d="M0-56v4" transform="rotate(156)"/><path d="M0-56v4" transform="rotate(162)"/><path d="M0-56v4" transform="rotate(168)"/><path d="M0-56v4" transform="rotate(174)"/><path d="M0-56v4" transform="rotate(186)"/><path d="M0-56v4" transform="rotate(192)"/><path d="M0-56v4" transform="rotate(198)"/><path d="M0-56v4" transform="rotate(204)"/><path d="M0-56v4" transform="rotate(216)"/><path d="M0-56v4" transform="rotate(222)"/><path d="M0-56v4" transform="rotate(228)"/><path d="M0-56v4" transform="rotate(234)"/><path d="M0-56v4" transform="rotate(246)"/><path d="M0-56v4" transform="rotate(252)"/><path d="M0-56v4" transform="rotate(258)"/><path d="M0-56v4" transform="rotate(264)"/><path d="M0-56v4" transform="rotate(276)"/><path d="M0-56v4" transform="rotate(282)"/><path d="M0-56v4" transform="rotate(288)"/><path d="M0-56v4" transform="rotate(294)"/><path d="M0-56v4" transform="rotate(306)"/><path d="M0-56v4" transform="rotate(312)"/><path d="M0-56v4" transform="rotate(318)"/><path d="M0-56v4" transform="rotate(324)"/><path d="M0-56v4" transform="rotate(336)"/><path d="M0-56v4" transform="rotate(342)"/><path d="M0-56v4" transform="rotate(348)"/><path d="M0-56v4" transform="rotate(354)"/></g>
+          <g stroke="#1a424a" stroke-width="3.4"><path d="M0-57v10" transform="rotate(0)"/><path d="M0-57v10" transform="rotate(30)"/><path d="M0-57v10" transform="rotate(60)"/><path d="M0-57v10" transform="rotate(90)"/><path d="M0-57v10" transform="rotate(120)"/><path d="M0-57v10" transform="rotate(150)"/><path d="M0-57v10" transform="rotate(180)"/><path d="M0-57v10" transform="rotate(210)"/><path d="M0-57v10" transform="rotate(240)"/><path d="M0-57v10" transform="rotate(270)"/><path d="M0-57v10" transform="rotate(300)"/><path d="M0-57v10" transform="rotate(330)"/></g>
+          <path d="M-2 9L0-43 3 9Z" fill="#184047"/>
+          <path d="M-11 14L26-45-6 17Z" fill="#be4026"/>
+          <circle r="7" fill="#184047"/><circle r="3.5" fill="#e4be81"/>
+          <path d="M-33 26a42 42 0 0 0 66 0" stroke="#b4cbbd" stroke-width="2.2" fill="none"/>
+        </g>
+      </g>
+      <path fill="#ded0b6" d="M201 23h354v150l-9 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7-7 7-8-7Z"/>
+      <path fill="#f6ecd8" d="M196 18h354v150l-9 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7 -10 7-10-7-7 7-8-7Z"/>
+      <text x="373" y="46" text-anchor="middle" class="attempt-title">FIRST ATTEMPT</text>
+      <path d="M215 59H532" stroke="#ad9d80" stroke-width="1.6" stroke-dasharray="4 5"/>
+      <rect x="213" y="68" width="94" height="59" rx="5" fill="#f6d8c2"/>
+      <g class="attempt-ms" text-anchor="middle">
+        <text x="260" y="90" fill="#a6371b">100 ms</text>
+        <text x="260" y="120" fill="#a6371b">100 ms</text>
+        <text x="260" y="151" fill="#153742">110 ms</text>
+      </g>
+      <g class="attempt-event">
+        <text x="324" y="90">Timer comes due</text>
+        <text x="324" y="120">Client gives up</text>
+        <text x="324" y="151">Result ignored</text>
+      </g>
+    </svg>
+  </figure>
+  <p>The client chose the first <b>100&nbsp;ms</b>. Who chose the second? The fake clock in <code>apack-clock</code> ran the timer the instant it came due. What if the timer runs late, too?</p>
+  <h3>Try it yourself in the browser console</h3>
+  <pre><code>function demo(at, out = console.log) {
+  const t0 = performance.now()
+  const ms = () =&gt; performance.now() - t0
+  const log = e =&gt; out(e, Math.floor(ms()))
+  setTimeout(() =&gt; log('timer'), <span class="ms">100</span>)
+  new Promise(done =&gt; setTimeout(() =&gt; {
+    log('work')  // Simulate parsing.
+    let limit = 1e7
+    while (ms() &lt; <span class="ms">110</span> &amp;&amp; limit--) {}
+    done('result')
+  }, at)).then(log)
+}
+demo(<span class="at">90</span>)</code></pre>
+  <p class="pull">Which prints first, <code>timer</code> or <code>result</code>? Now try <code>demo(110)</code>.</p>
+  <div class="widget" id="race"></div>
+</section>
+
+<section id="timeout" data-nav="Why the timer can lose">
+  <div class="kicker">02 &nbsp; / &nbsp; The order of events</div>
+  <h2>Doesn’t the timer get a head start?</h2>
+  <p>The number you pass to <code>demo</code> tells the browser when to start work. Here’s what Chrome printed. Read down each column. Times are in milliseconds.</p>
+  <div class="console-runs">
+    <pre><samp><b>demo(90)</b>
+work    91
+result 110
+timer  110</samp></pre>
+    <pre><samp><b>demo(110)</b>
+timer  101
+work   111
+result 111</samp></pre>
+  </div>
+  <p>Both runs set a 100&nbsp;ms timer and aim for a result at 110&nbsp;ms. In the first run, the loop stood in for <code>JSON.parse()</code>, keeping JavaScript busy from 91 to 110&nbsp;ms. In the second, work started at 111&nbsp;ms. The timer had already fired and the loop had nothing to do.</p>
+  <figure class="decode">
+    <svg viewBox="0 0 560 165" role="img" aria-label="JavaScript parses a response from 90 to 110 ms. The timer comes due at 100, but has to wait. At 110 the code resolves the Promise with the parsed object. Its handler cancels the timer.">
+      <g class="labels" text-anchor="middle">
+        <text x="44" y="22">90 ms</text>
+        <text x="233" y="22" class="red">100 ms</text>
+        <text x="422" y="22">110 ms</text>
+      </g>
+      <path class="dash" d="M44 30V46M233 30V112M422 30V46"/>
+      <rect x="44" y="45" width="378" height="42" fill="#08756e" rx="5"/>
+      <text x="233" y="72" fill="white" text-anchor="middle" style="font:600 19px var(--sans)">JavaScript parses the JSON</text>
+      <path d="M233 30V45M233 87V112" stroke="#b94528" stroke-width="2.2" stroke-dasharray="4 4" />
+      <path d="M233 112H510" fill="none" stroke="#b94528" stroke-width="4" stroke-dasharray="5 5"/>
+      <circle cx="233" cy="112" r="6" class="red"/>
+      <path d="M422 66H510V97m-6 -7 6 7 6-7" fill="none" stroke="#086e65" stroke-width="2.7"/>
+      <path d="M503 105l14 14m0 -14-14 14" stroke="#b94528" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="215" y="119" text-anchor="end" class="labels">Timer comes due</text>
+      <text x="350" y="148" text-anchor="middle" class="minor">Timer waits</text>
+      <text x="553" y="148" text-anchor="end" class="labels red">Cancelled</text>
+    </svg>
+    <figcaption>In our opening example, parsing starts at 90 ms. The timer comes due halfway through and has to wait.</figcaption>
+  </figure>
+  <p>Look at the two lines marked 110. The timer couldn’t interrupt the loop. When the loop ended, <code>done</code> resolved the Promise. Its <code>.then()</code> handler ran as a <em>microtask</em>, before the browser could start another task to run the timer.</p>
+  <p>We left the timer running so you could see when it fired. The client cancels it instead. When we tested that order with <code>payload-1</code> standing in for the parsed object, the client accepted the first result. Our test failed because it expected a retry.</p>
+  <pre><code>{ kind: 'succeeded', value: 'payload-1',
+  attempt: 1, elapsedMs: 110 }</code></pre>
+  <h3>What if the server waits until 110 ms to reply?</h3>
+  <p>Then there’s no JSON to parse at 100&nbsp;ms. The timer might run before the server even replies. If other work holds it up until a network task is ready too, the browser can choose either task. <span data-note="turn">A busy thread can delay the timer without giving the network task priority.</span></p>
+  <p class="aside">Your times will vary. Check when the work actually started. The loop stops after ten million iterations even if the clock freezes. Run <code>node turn.mjs</code> to see the cancellation.</p>
+</section>
+
+<section id="advance" data-nav="Inside advance()">
+  <div class="kicker">03 &nbsp; / &nbsp; Reproducing the result</div>
+  <h2>Where did the test choose an order?</h2>
+  <p>These excerpts come from two runs of <code>timeout.mjs</code>. Each request starts at zero. In the first run, <code>driver</code> advances the fake clock and <code>deliver(1)</code> supplies the first result.</p>
+  <pre><code>await driver.advance(110)
+await deliver(1)</code></pre>
+  <p>The first line does more than set the time. On the way to 110&nbsp;ms, <code>advance</code> stops at 100, runs the timer and lets the timeout handler cancel the attempt. By the time you reach the second line, you’ve lost the chance to try the other order.</p>
+  <p>In a fresh run, the test supplies a <code>host</code> with separate controls. Its <code>move</code> method sets the time. Its <code>offer</code> method lets a waiting callback run.</p>
+  <pre><code>host.move(110)
+await deliver(1)</code></pre>
+  <p>Here <code>deliver(1)</code> resolves the Promise and <code>await</code> gives the result handler time to cancel the timer. Insert <code>await host.offer()</code> between the two lines and the timer wins instead.</p>
+  <p>In both runs that retry, the second result is ready at 175&nbsp;ms. Can you see why one retry takes ten milliseconds longer than the other?</p>
+  <div class="widget" id="compare"></div>
+  <figure id="times">
+    <svg viewBox="0 0 560 190" role="img" aria-label="Both retries finish at 175 ms. A punctual timeout starts the retry at 150 ms. A delayed timeout starts it at 160 ms. If the result handler goes first at 110 ms, attempt 1 succeeds.">
+      <g class="labels">
+        <g class="minor" text-anchor="middle"><text x="156" y="22">100</text><text x="203" y="22">110</text><text x="391" y="22">150</text><text x="438" y="22">160</text><text x="509" y="22">175</text></g>
+        <path d="M156 31v145M203 31v145M391 31v93M438 31v34m0 26v33M509 31v93" class="dash"/>
+        <text x="1" y="22" class="minor">Active ms</text><text x="1" y="63">Punctual</text><text x="1" y="117">Timer first</text><text x="1" y="171">Result first</text>
+        <g fill="none" stroke-width="10"><path d="M129 56h27M129 110h74M129 164h74" stroke="#ac432a"/>
+        <path d="M156 56h235M203 110h235" stroke="#d7c7ae"/>
+        <path d="M391 56h118M438 110h71" stroke="#08756e"/></g>
+        <g class="minor"><text x="431" y="86">25 ms</text><text x="452" y="141">15 ms</text><text x="226" y="171">Accept result 1 at 110</text></g>
+        <g class="ink"><circle cx="156" cy="56" r="7"/><circle cx="203" cy="110" r="7"/><circle cx="509" cy="56" r="7"/><circle cx="509" cy="110" r="7"/><circle cx="203" cy="164" r="7"/></g>
+      </g>
+    </svg>
+    <figcaption>The tan stretch is the 50 ms wait before a retry. Green shows how long that retry took.</figcaption>
+  </figure>
+  <p>The 50&nbsp;ms wait starts when the timeout handler runs. A timeout at 100 puts the retry at 150, with 25&nbsp;ms to go. A timeout at 110 puts it at 160, with 15&nbsp;ms to go.</p>
+  <p class="pull"><span data-note="race">All three requests succeeded, but only two of them retried.</span></p>
+  <p class="aside">We used the client from the <code>apack-clock</code> technical report, real Promises and a simulated network. All three clock variants agreed. These runs don’t measure how often either order occurs in production.</p>
+</section>
+
+<section id="rule" data-nav="What counts as late?">
+  <div class="kicker">04 &nbsp; / &nbsp; The test you meant to write</div>
+  <h2>Would you keep that first result?</h2>
+  <p>Our test failed because we expected a retry. But if all we wanted was a way to recover from a stalled request, we already have a good answer. Why make another trip to the server?</p>
+  <p>A caller with a deadline might give us a very different rule.</p>
+  <p class="pull">Only use a result if it was ready less than 100&nbsp;ms after that attempt started.</p>
+  <p>Try checking <code>elapsedMs</code> on the middle row of the <a href="#times">timeline</a>. You’d throw away a result that took only 15&nbsp;ms because the whole request took 175.</p>
+  <p>In <code>timeout.mjs</code>, <code>start</code> and <code>reply</code> are log entries for the winning attempt. The test records <code>reply</code> just before it resolves the Promise.</p>
+  <pre><code>const age = reply.activeMs - start.activeMs</code></pre>
+  <p>We pass that age to the caller along with the value. Only active time counts, so the clock pauses during suspension.</p>
+  <pre><code>function accept({ age, value }) {
+  return age &lt; 100 ? value : null
+}</code></pre>
+  <p>The test saves each run in <code>results</code>. Here <code>wake-first</code> means the timer won and <code>reply-first</code> means the result won. Node’s <code>assert</code> module checks all three.</p>
+  <pre><code>assert.equal(accept(results.punctual), 'payload-2')
+assert.equal(accept(results['wake-first']), 'payload-2')
+assert.equal(accept(results['reply-first']), null)</code></pre>
+  <p>If a late result should trigger a retry, put the check inside the client.</p>
+  <h3>Can you just check the order of the log entries?</h3>
+  <p>In one run we resolved the timer Promise first and the result Promise second, before either handler ran. We logged the result as soon as it was ready, but the timeout only inside its handler. <span data-note="order">The result appeared first in the log. The timeout won.</span></p>
+  <p class="aside">See <code>attempt.test.mjs</code> for one attempt and <code>timeout.mjs</code> for retries. <a href="#digits">Can rounding change the answer?</a></p>
+</section>
+
+<section id="slots" data-nav="Too late to cancel">
+  <div class="kicker">05 &nbsp; / &nbsp; Cancellation</div>
+  <h2>What if the callbacks run in order?</h2>
+  <p>Your session expires in 1&nbsp;ms and the client plans to retry in 2. That leaves a millisecond to cancel the retry. Is it enough?</p>
+  <p>In <code>slots.mjs</code> the test supplies <code>clock</code>. Each call to <code>clock.after</code> schedules a callback and returns a function that cancels it.</p>
+  <pre><code>const log = []
+const cancelExpiry = clock.after(1, () =&gt; log.push('E'))
+const cancelRetry = clock.after(2, () =&gt; log.push('R'))</code></pre>
+  <p>Between those two times, the client checks the log once.</p>
+  <pre><code>if (log.includes('E')) cancelRetry()</code></pre>
+  <p>At 1&nbsp;ms the client sees E and cancels the retry. At 2&nbsp;ms the log still says E.</p>
+  <p>Now give the clock three chances to run the earliest callback due. It can take or skip each one. In both rows it skips the first chance. Watch what happens when we move the next chance past the check.</p>
+  <figure>
+    <svg viewBox="0 0 560 152" role="img" aria-label="In both rows skip the first chance and take the next two. With a chance at 1 ms before the check, E runs and the retry is cancelled. Move that chance past the check to 2 ms and E and R both run.">
+      <text class="labels" x="148" y="20" text-anchor="middle">1 ms</text><text class="labels" x="410" y="20" text-anchor="middle">2 ms</text>
+      <text class="labels teal" x="280" y="20" text-anchor="middle">check</text>
+      <path class="rule" d="M40 60H520M40 121H520"/><path class="dash" d="M280 29V150"/>
+      <g text-anchor="middle" class="minor">
+        <rect x="53" y="43" width="73" height="34" rx="17" fill="#f4eee2"/><text x="89" y="66">skip</text>
+        <rect x="53" y="104" width="73" height="34" rx="17" fill="#f4eee2"/><text x="89" y="127">skip</text>
+        <rect x="412" y="43" width="116" height="34" rx="17" fill="#f4eee2"/><text x="470" y="66">cancelled</text>
+      </g>
+      <circle class="teal" cx="209" cy="60" r="20"/><circle class="teal" cx="351" cy="121" r="20"/><circle class="red" cx="470" cy="121" r="20"/>
+      <g class="letter"><text x="209" y="67">E</text><text x="351" y="128">E</text><text x="470" y="128">R</text></g>
+    </svg>
+    <figcaption>In the bottom row the client checks an empty log. Both callbacks are still waiting at 2 ms.</figcaption>
+  </figure>
+  <p>E still goes first, but by the time it leaves a mark in the log, the client has already looked. Nothing stops R from running next.</p>
+  <p>Taking or skipping each of three chances gives eight possibilities. We required E to run by the end, so we ruled out the case where we skipped all three.</p>
+  <p><span data-note="slots">With two chances before the check, all seven tests passed. With two chances after it, one let the retry through.</span></p>
+  <p class="aside">Both timers use active time in <code>slots.mjs</code>. To prevent a late send, check the deadline just before sending.</p>
+</section>
+
+<section id="practice" data-nav="An autosave bug">
+  <div class="kicker">06 &nbsp; / &nbsp; The missing assertion</div>
+  <h2>It says “Saved.” Can I close the tab?</h2>
+  <p>You’re halfway through an email when you pause to read back what you’ve written. Out of the corner of your eye you see the word <i>Unsaved</i> change to <i>Saving</i>.</p>
+  <p>As you read, you think of a better way to end the sentence. You make the change and pause again, long enough for the editor to start saving the new version.</p>
+  <p>That’s when the server gets back to you about the <em>first</em> version. What should the little word in the corner say?</p>
+  <div class="widget" id="save"></div>
+  <div class="solution" id="save-answer">
+  <p>It should still say <b>Saving</b>. The server has yet to confirm that it has the sentence you’re looking at. If the editor told you it was safe to close the tab, you might take it at its word.</p>
+  <p>Call the first version A and the new one B. Even an editor that announces <i>Saved</i> on every reply will look fine by the time B’s reply comes in. To catch it making the wrong claim, you have to look while B is still saving.</p>
+  <p>In <code>autosave.mjs</code> the test starts both saves on <code>editor</code>. The helpers <code>replyA</code> and <code>replyB</code> deliver each reply and wait for the editor to handle it. Node’s <code>assert</code> checks the badge.</p>
+  <pre><code>await replyA()
+assert.equal(editor.badge(), 'Saving B')
+await replyB()
+assert.equal(editor.badge(), 'Saved B')</code></pre>
+  </div>
+  <p>Try the reverse order too. If B finishes first, A’s reply should leave <i>Saved B</i> alone. And if A finishes while you’re still typing B, before the editor even starts the next save, you should see <i>Unsaved B</i>.</p>
+  <p>Inside the editor, <code>current</code> holds the latest edit’s unique ID and <code>badge</code> holds the displayed text. Each save gets a <code>reply</code> Promise. Update the badge only if the ID still matches.</p>
+  <pre><code>const sent = current
+badge = `Saving ${sent}`
+await reply
+if (sent === current) badge = `Saved ${sent}`</code></pre>
+  <p>With the retry we had to change when the callbacks ran. Here the same replies arrive in the same order, and one extra assertion catches the mistake.</p>
+  <p class="aside">Run <code>node --test autosave.mjs</code> to check the badge value after each reply. What the browser painted and what the server stored need separate tests.</p>
+</section>
+
+<section id="finish" data-nav="The same 110 ms">
+  <div class="kicker">07 &nbsp; / &nbsp; Back to the request</div>
+  <h2>One millisecond to spare</h2>
+  <p>Suppose you speed up the code that parses the JSON. The download still takes 90&nbsp;ms, but now parsing takes only 9. Would the caller be able to tell?</p>
+  <p>To find out, we resolved the Promise at <b>99&nbsp;ms</b> and moved the clock to 110 in the same turn of JavaScript, before the handler could run. Here’s what the client returned.</p>
+  <pre><code>{ kind: 'succeeded', value: 'payload-1',
+  attempt: 1, elapsedMs: 110 }</code></pre>
+  <p><span data-note="pair">Every field matches what we got when the Promise resolved at 110 ms.</span> Under <a href="#rule">the caller’s rule</a>, can we use this one?</p>
+  <div class="widget" id="last"></div>
+  <div class="solution" id="last-answer">
+  <p>Yes. The result was ready with a millisecond to spare. Our original assertion would fail again because the client never tried a second time. On this occasion we’d be glad it didn’t.</p>
+  <p>Put the two results side by side and you can see exactly what’s missing. Both tell you when the client finished. Neither tells you when the result was ready.</p>
+  <p>If the deadline applies when you <em>use</em> the value, both runs are too late. To test that rule you’d read the clock just before using the value.</p>
+  </div>
+  <h3>The next time you review a test</h3>
+  <p>Find the line that does something the user cares about, whether it sends another request or tells someone it’s safe to close a tab. What could have happened while the code was waiting to get there? Would the test let it happen, and would you notice if it did?</p>
+  <p><span data-note="transfer">Once you’ve checked every schedule your test allows, the question is what could happen in the real system that your test would never let you see.</span></p>
+  <p class="pull">You can choose when a timer comes due. The next time you write a test, try choosing when it runs, too.</p>
+  <div class="further"><b>Further reading</b> &nbsp; <a href="#queue">A · A cached clock read</a> &nbsp; <a href="#replay">B · Replay</a> &nbsp; <a href="#history">C · Memory</a> &nbsp; <a href="#digits">D · Precision</a> &nbsp; <a href="#evidence">E · The study</a></div>
+  <footer>Based on <i>What a Virtual Clock Must Preserve</i>, research edition 49 · 16 December 2026 · <a href="https://orcid.org/0009-0002-9831-4800">Angel J Santiago, ORCID 0009-0002-9831-4800</a>. AI assisted the research, writing, illustrations, code and internal review. The reviewers shared a model family and workspace access. Independent human review, external replication and historical priority remain open.</footer>
+</section>
+
+<section id="queue" data-nav="The cached zero">
+  <div class="kicker">Further reading A &nbsp; / &nbsp; Inside the clock</div>
+  <h2>What could it hurt to cache a zero?</h2>
+  <p>In <code>retry.mjs</code>, the test host supplies <code>clock</code>. The test saves its first wall reading as <code>zero</code>. A second call returns zero too. Why bother making it?</p>
+  <pre class="diff" aria-label="Proposed change to the test"><code><del>- const sample = clock.now()</del>
+<ins>+ const sample = zero</ins></code></pre>
+  <p>Consider the retry again, only this time the session expires at a particular time of day. Let both clocks start at zero. <b>W</b> marks expiry when the wall clock reaches 1&nbsp;ms. The retry, <b>R</b>, comes due after 1&nbsp;ms of active time.</p>
+  <pre><code>const expiresAt = 1
+const log = [[], []]
+let round = 0
+const zero = clock.now()
+clock.until(expiresAt, () =&gt; log[round].push('W'))
+const cancelRetry = clock.after(1, () =&gt; log[round].push('R'))</code></pre>
+  <p>One millisecond of active time goes by and the wall clock still reads zero. That’s the call we’re thinking of skipping. When we look again at 2&nbsp;ms, the wall clock has jumped to 3. Both callbacks are waiting. Which goes first?</p>
+  <p>R already has a place in the queue at 1. To place W, the clock estimates when the session expired. Wall time is two milliseconds past the target, so the clock counts back two from 2 and lands at zero.</p>
+  <p>But if we actually looked at 1 and saw the session was still good, how could it have expired at zero? Whenever the estimate lands on or before the last check, this clock puts W at that check, behind any jobs already there.</p>
+  <div class="widget" id="guess"></div>
+  <div class="solution" id="guess-answer">
+  <figure>
+    <svg viewBox="0 0 560 169" role="img" aria-label="Cached zero puts W at active 0, ahead of R at 1. Reading again moves W to active 1 behind R.">
+      <g class="labels">
+        <g text-anchor="middle" class="minor"><text x="206" y="18">0 ms</text><text x="359" y="18">1 ms</text><text x="513" y="18">2 ms</text></g>
+        <path d="M206 29v129M359 29v129M513 29v129" class="dash"/>
+        <path d="M182 59H533M182 131H533" class="rule"/>
+        <text x="3" y="54">Cached zero</text><text x="3" y="77" class="minor">Last look at 0</text>
+        <text x="3" y="126">Real read</text><text x="3" y="149" class="minor">Last look at 1</text>
+        <g class="letter"><circle cx="206" cy="59" r="20" class="teal"/><text x="206" y="66">W</text>
+          <circle cx="359" cy="59" r="20" class="red"/><text x="359" y="66">R</text>
+          <circle cx="337" cy="131" r="20" class="red"/><text x="337" y="138">R</text>
+          <circle cx="381" cy="131" r="20" class="teal"/><text x="381" y="138">W</text></g>
+        <path d="M206 140Q238 96 307 129m-7 -10l7 10 -12 2" fill="none" stroke="#08756e" stroke-width="2.5"/>
+        <path d="M316 104v-6h86v6" class="rule"/>
+      </g>
+    </svg>
+    <figcaption>With the call, W joins the tie at 1 behind R. With the cache, W stays at 0 and wins.</figcaption>
+  </figure>
+  <p><span data-note="read">Your code gets zero either way. The clock learns something only if you ask.</span></p>
+  </div>
+  <p class="aside">The deadline and experimental exact controllers in <code>apack-clock</code> use this rule. Internal checks count too. We added the cache in the test.</p>
+</section>
+
+<section id="schedules" data-nav="Four passing tests">
+  <div class="kicker">A &nbsp; / &nbsp; Checking the shortcut</div>
+  <h2>Can the test still catch a retry?</h2>
+  <p>Suppose R sends the request as soon as it runs. The session has expired, so even one R in the log means the test should fail. Leave active time at 2 and wall time at 3.</p>
+  <p>Use the <a href="#queue">same setup</a> with one log per round. In each round we read the wall clock, then run the next callback or skip that chance. We check for expiry after the first round, before incrementing <code>round</code> from 0 to 1.</p>
+  <pre><code>if (round === 0 &amp;&amp; log[0].includes('W')) cancelRetry()</code></pre>
+  <p>Take both chances. With the real read, R goes first and it’s already too late to cancel. With the cached zero, W goes first and the app cancels R, leaving nothing to run in the second round.</p>
+  <p>What if we skip the first chance? The app will check an empty log, leaving R in the queue. Can the test with the cache finally catch a retry?</p>
+  <div class="widget" id="sweep"></div>
+  <div class="solution" id="sweep-answer">
+  <table aria-label="All schedules with one opportunity per round">
+    <thead><tr><th>Chances used</th><th>Real read</th><th>Cached zero</th></tr></thead>
+    <tbody><tr><td>Neither</td><td>· / ·</td><td>· / ·</td></tr>
+    <tr><td>First only</td><td>R / ·</td><td>W / ·</td></tr>
+    <tr><td>Second only</td><td>· / R</td><td>· / W</td></tr>
+    <tr><td>Both</td><td>R / W</td><td>W / ·</td></tr></tbody>
+  </table>
+  <p class="caption">Read each log from left to right. The slash marks the cancellation check. A dot means nothing ran in that round.</p>
+  <p>Look at the third row. R is still in the queue, but W takes the only turn left.</p>
+  <p><span data-note="coverage">The test with the cache passes all four ways. The original runs the retry in three of them.</span> You could run the new test a thousand times and never see the bug.</p>
+  </div>
+  <h3>What if the test runs callbacks in batches?</h3>
+  <p>Keep the cache and move both chances ahead of the check. We’ll still read the clock in round two, but we’ll have used up both chances to run a callback. What will the log say?</p>
+  <div class="widget" id="move"></div>
+  <div class="solution" id="move-answer">
+  <p><b>WR / ·</b>. This time R runs right after W, before the app has a chance to intervene. You might recognize the problem from <a href="#slots">the two ordinary timers</a>.</p>
+  </div>
+</section>
+
+<section id="send" data-nav="Did we send it?">
+  <div class="kicker">A &nbsp; / &nbsp; What the callback does</div>
+  <h2>Did a request actually go out?</h2>
+  <p>Look back at the <a href="#queue">retry test</a>. We’re still using its <code>clock</code>, <code>log</code> and <code>expiresAt</code>. So far the retry callback has only written a letter in the log.</p>
+  <p>What if R simply asks for a retry? After round two the app must send if R ran and the clock has never seen the session expire. Otherwise it must hold.</p>
+  <pre><code>const retryRan = log.flat().includes('R')
+const peak = clock.now()
+const send = retryRan &amp;&amp; peak &lt; expiresAt</code></pre>
+  <p>Why call the reading <code>peak</code>? A wall clock can be set back. Both controllers remember the largest wall reading they’ve seen, even if the underlying clock now shows an earlier time.</p>
+  <p>Take both chances, checking in between. With the real read we see R, then W. The wall clock says 3 in round one and rolls back to zero in round two. Do we send?</p>
+  <div class="widget" id="decision"></div>
+  <div class="solution" id="decision-answer">
+  <p>The app still sees 3, so it holds the request. We tried all four pairs of wall readings with each of the four schedules.</p>
+  <table aria-label="Send decisions on the four schedules for each pair of raw wall samples">
+    <thead><tr><th>Raw wall samples (ms)</th><th>R ran</th><th>Send</th></tr></thead>
+    <tbody><tr><td>0, 0</td><td>3 of 4</td><td>3 of 4</td></tr>
+    <tr><td>0, 3</td><td>3 of 4</td><td>0 of 4</td></tr>
+    <tr><td>3, 0</td><td>3 of 4</td><td>0 of 4</td></tr>
+    <tr><td>3, 3</td><td>3 of 4</td><td>0 of 4</td></tr></tbody>
+  </table>
+  <p class="caption">Real read, on each controller. The test records the decision without sending traffic.</p>
+  <p><span data-note="edit">In these 16 cases per controller, caching changes some retry logs but never changes the send decision.</span> A single 3 rules out sending. With two zeros, W never comes due and R gets the first turn available either way.</p>
+  <h3>What if setting the clock back reopens the session?</h3>
+  <p>After R, we’d send in the third row and hold in the fourth. <span data-note="send">With the real read, each schedule gives identical public readings, callbacks and waiting counts in both rows.</span> We’d need another clue, such as the underlying clock reading.</p>
+  </div>
+  <p class="pull">Keep the first row in your tests. An app that never sends a thing will pass the other three.</p>
+</section>
+
+<section id="replay" data-nav="Replaying a bug">
+  <div class="kicker">Further reading B &nbsp; / &nbsp; Replay</div>
+  <h2>How long can you wait to decide?</h2>
+  <p>You’re writing a helper to reproduce a bug as it happens. After each round the original test reports how many callbacks ran. You can run a different number in your copy, but once you’ve chosen, you can’t go back.</p>
+  <p>All you have to match is the answer to one question. Did the retry run?</p>
+  <p>On both sides <a href="#schedules">the retry callback R is first in line</a>, ahead of expiry. The original gets one chance per round to run a callback. Your helper gets both chances up front.</p>
+  <figure>
+    <svg viewBox="0 0 560 162" role="img" aria-label="The original has one opportunity before the check and one after. The batching helper has both before the check. Both read the wall in both rounds.">
+      <g class="labels">
+        <rect x="139" y="7" width="195" height="148" rx="10" fill="#e1f1eb"/>
+        <rect x="352" y="7" width="199" height="148" rx="10" fill="#f6eee1"/>
+        <path d="M343 5v152" stroke="#173748" stroke-width="2" stroke-dasharray="4 5"/>
+        <g class="minor" text-anchor="middle"><text x="236" y="31">Round 1</text><text x="451" y="31">Round 2</text></g>
+        <text x="2" y="72">Original</text><text x="2" y="131">Your copy</text>
+        <path d="M153 66h383M153 124h383" class="rule"/>
+        <g class="letter"><circle cx="236" cy="66" r="20" class="teal"/><text x="236" y="73">1</text>
+          <circle cx="451" cy="66" r="20" class="red"/><text x="451" y="73">2</text>
+          <circle cx="196" cy="124" r="20" class="teal"/><text x="196" y="131">1</text>
+          <circle cx="274" cy="124" r="20" class="red"/><text x="274" y="131">2</text></g>
+      </g>
+    </svg>
+    <figcaption>Each circle offers one turn. The dashed line marks the check. Active time stays at 2 and wall time at 3.</figcaption>
+  </figure>
+  <p>The first report says no callbacks ran. How many will you run in your copy?</p>
+  <div class="widget" id="commit"></div>
+  <div class="solution" id="commit-answer">
+  <p>If you run even one, you’ve retried, and the original test could skip again. If you run none, the original can still retry. You could reproduce either result after the fact, but right now you’d have to guess.</p>
+  </div>
+  <p>Give the helper one more report before it commits and the guesswork disappears. If either count is positive, run R. Otherwise skip both.</p>
+  <h3>How far ahead do you need to see?</h3>
+  <p>For a yes or no question, start by finding the first round by which the counts always settle the answer. Here the original can wait until round two, but the helper has to decide in round one.</p>
+  <p><span data-note="preview">The least preview you need is the number of rounds earlier the helper has to decide.</span> Here that’s one. If the helper can wait as long as the original, you need none.</p>
+  <p>With too little preview, two runs can still look alike when you must commit and then end differently. With enough, pick two replays that share a start right up to the decision round and end differently. Such a pair exists because one round earlier some start still allowed both answers. Follow that start, then take the branch you need.</p>
+  <p class="aside">This works for two known tests of the same finite length. On each side both answers must be possible, and the complete sequence of counts must determine the answer.</p>
+</section>
+
+<section id="three" data-nav="Three possible answers">
+  <div class="kicker">B &nbsp; / &nbsp; A puzzle about replay</div>
+  <h2>What changes with a third answer?</h2>
+  <p>Let’s give the helper a harder job. This time the original test returns one of three letters, A, B or C. You can choose different moves to reach the same letter, but you have to make each move as soon as you see the original’s move.</p>
+  <p>There are five rounds. Write 0 for a skip and 1 for a callback. We start with <a href="#queue">W and R</a>, using the real read in the original and the cache in your copy. Retire both jobs after round one. Each later round has one previously registered job to run or discard, so all 32 strings are possible.</p>
+  <p>The first bit tells you which row to use. If the original plays 1, it runs R and gets the top row. With the cache you can only run W or skip, so you’re always on the bottom row. Bits 2 and 3 pick a column.</p>
+  <figure class="choice">
+    <svg viewBox="0 0 560 158" role="img" aria-label="Columns 00, 01, 10 and 11. Retry selects X, X, Y, Z. No retry selects X, Y, X, Z. The first half of the bottom row lacks Z and the second half lacks Y.">
+      <g class="labels">
+        <text x="5" y="24" class="minor">Bits 2 and 3</text>
+        <text x="5" y="75">R ran</text><text x="5" y="134">No R</text>
+        <g text-anchor="middle" class="nums"><text x="205" y="26">00</text><text x="302" y="26">01</text><text x="402" y="26">10</text><text x="499" y="26">11</text></g>
+        <path d="M352 3v150" class="dash"/>
+        <rect x="360" y="42" width="182" height="53" fill="#fee2ca" rx="7"/>
+        <rect x="162" y="102" width="182" height="49" fill="#deefe9" rx="7"/>
+        <rect x="360" y="102" width="182" height="49" fill="#deefe9" rx="7"/>
+        <g text-anchor="middle" class="nums"><text x="205" y="76">X</text><text x="302" y="76">X</text><text x="402" y="76">Y</text><text x="499" y="76">Z</text>
+        <text x="205" y="135">X</text><text x="302" y="135">Y</text><text x="402" y="135">X</text><text x="499" y="135">Z</text></g>
+      </g>
+    </svg>
+    <figcaption>Bit 4 chooses a pair, left for 0 and right for 1. Bit 5 picks a letter the same way.</figcaption>
+    <div class="pairs"><b>X &nbsp; AB / AC</b><b>Y &nbsp; AB / BC</b><b>Z &nbsp; AC / BC</b></div>
+  </figure>
+  <p>Play <code>10110</code> on both sides. The original gets X, then AC, then A. You get Y, then BC, then B. Could you always match the letter by changing your moves?</p>
+  <div class="widget" id="picker"></div>
+  <div class="solution" id="picker-answer">
+  <p>Suppose the original opens with <b>11</b>. It can still choose Y or Z. If you pick the left half of the bottom row, it can pick Z, the one you can’t reach. Say you take Y. The original takes AC. Now if you take AB, it picks C, and if you take BC, it picks A.</p>
+  <p>The other half leaves out Y. Whichever way you go, the original can pick the entry you’re missing, then a pair you’re missing, then a letter you’re missing.</p>
+  <p>With one round of preview you can swap bits 2 and 3 whenever the first bit is 1. That exchanges the two middle columns, leaving you free to copy the remaining moves.</p>
+  <p class="aside"><span data-note="three">Even counting how often each set of options survives would miss the difference.</span> All three letters stay possible through round three. On both sides, AB and AC each lead to each of their letters six times, BC four times. The trick is seeing which choices you can keep open together.</p>
+  </div>
+</section>
+
+<section id="history" data-nav="What the clock remembers">
+  <div class="kicker">Further reading C &nbsp; / &nbsp; Clock memory</div>
+  <h2>How long can a difference hide?</h2>
+  <p>Imagine two copies of a fake clock, both showing zero and both with the same three timers waiting. The only difference is when C comes due.</p>
+  <figure>
+    <svg viewBox="0 0 560 137" role="img" aria-label="Three jobs in both queues. A and B are due at zero. C is due at one in the top queue and at two in the bottom queue.">
+      <g class="labels"><text x="8" y="58">Past 1</text><text x="8" y="117">Past 2</text>
+      <g class="minor" text-anchor="middle"><text x="179" y="17">0 ms</text><text x="332" y="17">1 ms</text><text x="485" y="17">2 ms</text></g>
+      <path class="rule" d="M108 52H540M108 111H540"/>
+      <path class="dash" d="M179 25v108M332 25v108M485 25v108"/>
+      <g class="letter"><circle class="teal" cx="156" cy="52" r="20"/><text x="156" y="59">A</text><circle class="teal" cx="202" cy="52" r="20"/><text x="202" y="59">B</text><circle class="red" cx="332" cy="52" r="20"/><text x="332" y="59">C</text>
+<circle class="teal" cx="156" cy="111" r="20"/><text x="156" y="118">A</text><circle class="teal" cx="202" cy="111" r="20"/><text x="202" y="118">B</text><circle class="red" cx="485" cy="111" r="20"/><text x="485" y="118">C</text></g></g>
+    </svg>
+    <figcaption>A and B are ready in both copies. C is due at 1 ms in the first copy and at 2 ms in the second.</figcaption>
+  </figure>
+  <p>You can cancel a timer, advance time or ask the clock to run the next callback. Time can pass without anything running. When you ask for a callback, you hear its name, or “idle” if nothing is ready.</p>
+  <p>How few operations would it take to tell the two copies apart?</p>
+  <p>Try advancing by 1&nbsp;ms and asking what’s ready. Both clocks will say A. Ask again and both will say B. It takes a third try to hear C from one clock and “idle” from the other.</p>
+  <p>You could cancel A and B to get them out of the way, but the two cancellations, the advance and the final question still add up to four operations.</p>
+  <p class="pull"><span data-note="history">If two known histories can be told apart and have <i>n</i> distinct live job names between them, at most <i>n</i> + 1 operations suffice.</span></p>
+  <p>Put <i>n</i> − 1 timers ahead of C and you need all <i>n</i> + 1 steps. The proof finds a short test for each kind of difference. Sometimes a clock reading settles it. Sometimes you cancel all but one or two jobs, or add a timer to see who wins a tie. You never need more than one request to run a callback.</p>
+  <h3>Why keep the history at all?</h3>
+  <p>If no sequence of future operations can distinguish two histories, you can store them the same way. Remember <a href="#queue">the cached zero</a>? That second look at zero changes how far back W can land in the queue. It can no longer get ahead of R.</p>
+  <p class="aside">Theorem 1 assumes integer times, the same wall ordering rule and one operation at a time. In this model, registering a delay or cancelling a job never reads the wall. The package sometimes does.</p>
+</section>
+
+<section id="digits" data-nav="Rounding at 100 ms">
+  <div class="kicker">Further reading D &nbsp; / &nbsp; Precision</div>
+  <h2>A result with time to spare?</h2>
+  <p>Try the <a href="#rule">100 ms deadline</a> in your JavaScript console with these two readings.</p>
+  <pre><code>const start = 64.00000000000001
+const delivered = 164
+delivered - start           // 99.99999999999999
+delivered - start &lt; 100     // true</code></pre>
+  <p>Would you trust that margin? We got those readings twice on the experimental exact clock. <span data-note="digits">One result was ready early and the other exactly at the deadline. Every client event we recorded looked the same.</span></p>
+  <p>The exact clock keeps more precision than it can return in a JavaScript number. To see where we lost the difference, zoom in on 164.</p>
+  <figure>
+    <svg viewBox="0 0 560 142" role="img" aria-label="Exact active endpoints 164 minus u and 164 plus u are both halfway to the adjacent representable number. Both round to 164.">
+      <g class="labels" text-anchor="middle">
+        <text x="164" y="21" class="minor">Early result</text><text x="396" y="21" class="minor">Exactly due</text>
+        <path d="M26 86h508M48 77v18m232 -18v18m232 -18v18" class="rule"/>
+        <path d="M164 67Q164 33 271 67l-10 -11m10 11l-16 2" fill="none" stroke="#08756e" stroke-width="2.8"/>
+        <path d="M396 67Q396 33 289 67l10 -11m-10 11l16 2" fill="none" stroke="#bb4626" stroke-width="2.8"/>
+        <circle cx="164" cy="86" r="7.5" class="teal"/><circle cx="396" cy="86" r="7.5" class="red"/><circle cx="280" cy="86" r="8" class="ink"/>
+        <text x="57" y="123" class="minor">164 − 2u</text><text x="280" y="123" class="nums">164</text><text x="503" y="123" class="minor">164 + 2u</text>
+      </g>
+    </svg>
+    <figcaption>Only the tick marks are JavaScript numbers. Both colored points round to the middle tick.</figcaption>
+  </figure>
+  <p>Immediately above 64, the gap between adjacent JavaScript numbers is 2<sup>−46</sup> ms. Call that tiny step <i>u</i>. By the time you get to 164, the gap is twice as wide.</p>
+  <p>We started at 64 + <i>u</i>, suspended immediately and resumed at a raw reading of 128. We delivered at 228 − 2<i>u</i> in one run and at 228 in the other, before either timeout ran.</p>
+  <p>Counting from 128 gives us two ages, 100 − 2<i>u</i> and 100. Add the starting value back to each and you land one step to either side of 164. Both points round to 164 because its last bit is even.</p>
+  <p>We checked the timer at each point separately. It was due only at the second.</p>
+  <h3>Even subtraction can lose the difference</h3>
+  <p>Suppose we start at <code>2 ** -48</code> and deliver at 100 without ever suspending. Both readings are exact and the result is early, but JavaScript rounds <code>100 - 2 ** -48</code> up to 100. Our check would reject it.</p>
+  <p class="aside">We chose these numbers to expose the boundary. For a strict deadline you need enough precision to put every possible age on the same side of the cutoff.</p>
+</section>
+
+<section id="evidence" data-nav="What the study found">
+  <div class="kicker">Further reading E &nbsp; / &nbsp; The study</div>
+  <h2>What slipped through?</h2>
+  <p>What else can a punctual timer hide? Eight AI sessions sharing a workspace supplied 24 small programs, each with a set of allowed schedules, a punctual test and a second way to drive the clock.</p>
+  <p>Six programs repeated earlier decision logic. Of the 18 distinct families that qualified, 14 passed the test with punctual timers.</p>
+  <p class="pull"><span data-note="study">Six of those 14 could fail on a schedule the program was supposed to handle.</span></p>
+  <p>Five could pass or fail, and one failed on <em>every</em> allowed schedule. We chose these cases to challenge the tests. They can’t tell us how common such bugs are in a typical project.</p>
+  <h3>What if all you care about is getting the file back?</h3>
+  <p>One program can restore a file from a mirror or an archive. The original can still pick the mirror in round three, but the second driver has to commit in round two. <span data-note="restore">To match the source of the file, the second driver needs to see a round ahead. To match a successful restore, it can always take the archive.</span></p>
+  <p>After scoring, we revisited all 24 programs and changed only what counted as a match.</p>
+  <figure class="bars">
+    <svg viewBox="0 0 560 142" role="img" aria-label="Of 24 alternatives, a named result was missing in 4, needed preview in 4 and could be matched immediately in 16. For pass or fail those counts were 3, 0 and 21.">
+      <g class="labels"><text x="0" y="38">Named result</text><text x="0" y="100">Pass or fail</text>
+        <path d="M142 11h68v41h-68zm0 62h51v41h-51z" fill="#d8d5ce"/>
+        <path d="M210 11h68v41h-68z" class="red"/>
+        <path d="M278 11h272v41H278zM193 73h357v41H193z" class="teal"/>
+        <g text-anchor="middle"><text x="176" y="38">4</text><text x="167" y="100">3</text></g>
+        <g class="letter"><text x="244" y="38">4</text><text x="414" y="38">16</text><text x="372" y="100">21</text></g>
+        <g class="minor"><rect x="142" y="127" width="11" height="11" fill="#d8d5ce"/><text x="159" y="139">Missing</text><rect x="250" y="127" width="11" height="11" class="red"/><text x="267" y="139" style="fill:#aa391c">Needs preview</text><rect x="425" y="127" width="11" height="11" class="teal"/><text x="442" y="139" style="fill:#07675f">Immediate</text></g>
+      </g>
+    </svg>
+    <figcaption>“Missing” means there’s an answer the second driver can’t produce. “Immediate” means it can always match the answer without looking ahead.</figcaption>
+  </figure>
+  <p>In the four cases that needed preview, the original always passed. The second driver could always choose a passing run, even if other runs failed.</p>
+  <h3>Did the new checker do better?</h3>
+  <p>We asked five questions per program. Was every allowed run safe? Could each driver match every result? Could each do it live? <span data-note="negative">Our checker, direct enumeration and dynamic programming each scored 120 out of 120.</span> Both alternatives had lower median CPU times.</p>
+  <p>The study needed 22 qualifying families and got 18. On problems this small we found no practical advantage for the new checker.</p>
+</section>
+
+</main>
+<a class="jump" href="#top">Back to top ↑</a>
+<script>
+// Changing any selection updates an optional worked example. All answers are in the essay.
+'use strict'
+const observations = {"split": {"00": "-/-", "10": "R/-", "01": "-/R", "11": "R/W"}, "cached": {"00": "-/-", "10": "W/-", "01": "-/W", "11": "W/-"}, "early": {"00": "-/-", "10": "R/-", "01": "R/-", "11": "RW/-"}, "cachedEarly": {"00": "-/-", "10": "W/-", "01": "W/-", "11": "WR/-"}, "send": {"00": {"00": false, "10": true, "01": true, "11": true}, "03": {"00": false, "10": false, "01": false, "11": false}, "30": {"00": false, "10": false, "01": false, "11": false}, "33": {"00": false, "10": false, "01": false, "11": false}}}
+const races = {"punctual": {"attempt": 2, "age": 25, "value": "payload-2", "trace": "start1@0 timeout1@100 cancel1@100 backoff@100 reply1@110 start2@150 reply2@175 succeeded@175", "accepted": true}, "wake-first": {"attempt": 2, "age": 15, "value": "payload-2", "trace": "start1@0 timeout1@110 cancel1@110 backoff@110 reply1@110 start2@160 reply2@175 succeeded@175", "accepted": true}, "reply-first": {"attempt": 1, "age": 110, "value": "payload-1", "trace": "start1@0 reply1@110 succeeded@110", "accepted": false}}
+const $ = q => document.querySelector(q)
+const make = (kind,text) => {
+  const node = document.createElement(kind)
+  if (text !== undefined) node.textContent = text
+  return node
+}
+const sections = [...document.querySelectorAll('main section')]
+const toc = $('.nav details')
+const desktop = matchMedia('(min-width:1241px)')
+function adapt() { toc.open = desktop.matches }
+adapt()
+desktop.addEventListener?.('change',adapt)
+function locate(){
+  let active = sections[0]
+  for (const s of sections) if(s.getBoundingClientRect().top < innerHeight * .3) active = s
+  for (const link of toc.querySelectorAll('a')) {
+    if (link.hash === '#' + active.id) link.setAttribute('aria-current','location')
+    else link.removeAttribute('aria-current')
+  }
+}
+addEventListener('scroll',locate,{passive:true})
+locate()
+
+// Grouped native buttons are also reachable using Tab and Enter or Space.
+function play(id,title,groups,answer) {
+  const root = $('#'+id), status = make('div')
+  const state = {}
+  status.setAttribute('role','status')
+  status.setAttribute('aria-atomic','true')
+  root.append(make('h3',title))
+  async function update() {
+    if (Object.values(state).some(v => v === null)) return
+    const response = await answer(state)
+    status.replaceChildren(response)
+  }
+  for (const [key,label,options,initial=null] of groups) {
+    state[key] = initial
+    const row = make('div'), buttons = make('div')
+    row.className = 'row'
+    if (label) {
+      const heading = make('div',label)
+      heading.className='label'
+      row.append(heading)
+    }
+    buttons.className = 'buttons'
+    buttons.setAttribute('role','group')
+    buttons.setAttribute('aria-label',label||title)
+    for (const [value,caption] of options) {
+      const button = make('button',caption)
+      button.type='button'
+      button.dataset.value=value
+      button.setAttribute('aria-pressed',String(value===initial))
+      button.onclick = () => {
+        state[key]=value
+        for(const b of buttons.children) b.setAttribute('aria-pressed',String(b===button))
+        update()
+      }
+      buttons.append(button)
+    }
+    row.append(buttons)
+    root.append(row)
+  }
+  finish(root,status)
+}
+
+function finish(root,status) {
+  const next = root.nextElementSibling || root.parentElement.nextElementSibling
+  if (!next.id) next.id = root.id+'-answer'
+  const jump = make('a',root.id==='compare'?'See the timeline ↓':'Read the explanation ↓')
+  jump.href = '#'+next.id
+  root.append(status,jump)
+}
+
+// Inline the same function as the listing. Nothing starts until the reader clicks.
+function demo(at, out = console.log) {
+  const t0 = performance.now()
+  const ms = () => performance.now() - t0
+  const log = e => out(e, Math.floor(ms()))
+  setTimeout(() => log('timer'), 100)
+  new Promise(done => setTimeout(() => {
+    log('work')  // Simulate parsing.
+    let limit = 1e7
+    while (ms() < 110 && limit--) {}
+    done('result')
+  }, at)).then(log)
+}
+const alternate = make('span','110')
+alternate.className = 'ms alt'
+$('#start .at').after(alternate)
+play('race','Run the example here',[
+  ['at','Start the work at', [['90','90 ms'],['110','110 ms']]]
+],async ({at}) => {
+  const status=$('#race [role=status]')
+  const buttons=$('#race').querySelectorAll('button')
+  $('#start').classList.toggle('free',at==='110')
+  status.textContent='Measuring…'
+  status.removeAttribute('data-outcome')
+  buttons.forEach(b=>b.disabled=true)
+  try {
+    const events=await new Promise(complete=>{
+      const log=[]
+      demo(Number(at),(event,ms)=>{
+        log.push({event,ms})
+        if(log.length===3) complete(log)
+      })
+    })
+    const time=name=>events.find(e=>e.event===name).ms
+    const first=events.find(e=>e.event!=='work').event
+    const lines=events.map(e=>e.event.padEnd(8)+e.ms+' ms').join('\n')
+    status.dataset.outcome=first
+    let message=first==='result'?'The result handler ran first.':'The timer ran first.'
+    if(time('result')<110) message+=' The loop hit its safety limit before 110 ms.'
+    else if(at==='90' && time('work')>=100) message+=' Work started late. Try again in a foreground tab.'
+    else if(at==='90' && first==='result') message+=' The timer came due while JavaScript was busy.'
+    else if(at==='110' && first==='timer') message+=' The work hadn’t started yet.'
+    const readout=document.createDocumentFragment()
+    readout.append(make('code',lines),message)
+    return readout
+  } finally {
+    buttons.forEach(b=>b.disabled=false)
+  }
+})
+
+play('compare','Try the three timings',[
+  ['mode','',[['punctual','Timer at 100 ms'],['wake-first','Timer first at 110 ms'],['reply-first','Result first at 110 ms']]]
+],({mode})=>{
+  const {attempt,age,trace}=races[mode]
+  const start=trace.split(' ').find(event=>event.startsWith('start'+attempt+'@')).split('@')[1]
+  const timing='Attempt '+attempt+' starts at '+start+' ms. Its result is ready '+age+' ms later'
+  if(attempt===1) return timing+'. The result handler cancels the timer.'
+  return timing+', at '+(Number(start)+age)+' ms.'
+})
+
+play('guess','Which job runs first with the extra call?',[
+  ['pick','',[['W','Expiry (W)'],['R','Retry (R)']]]
+],({pick}) => (pick==='R'?'Yes. ':'W would win with the cache. ') +
+  'The extra wall check moves W into a tie with R at 1. R was already there, so it goes first.')
+
+function logFor(k,mask) {
+  return observations[k][mask].replaceAll('-','·').replace('/',' / ')
+}
+const turns=[['00','Neither'],['10','First only'],['01','Second only'],['11','Both']]
+play('sweep','Compare the two clocks',[
+  ['mask','Which chances do you take?',turns]
+],({mask}) => {
+  const row = turns.findIndex(pair=>pair[0]===mask)
+  document.querySelectorAll('#schedules tbody tr').forEach((tr,i)=>tr.classList.toggle('emph',i===row))
+  const real=logFor('split',mask)
+  return 'Real read gives '+real+(real.includes('R')?' and fails. ':' and passes. ')+
+    'Cached zero gives '+logFor('cached',mask)+' and passes. The slash marks the check.'
+})
+
+play('move','Predict the cached log with both chances up front',[
+  ['answer','',[['W/-','W / ·  passes'],['WR/-','WR / ·  fails'],['RW/-','RW / ·  fails']]]
+],({answer})=>{
+  const result=observations.cachedEarly['11']
+  return (answer===result?'Yes. ':answer==='W/-'?'That would require a check after W. ':'W still goes first. ')+
+    logFor('cachedEarly','11')+' fails because R gets a turn before the check.'
+})
+
+play('decision','Test the send rule',[
+  ['pair','Raw wall samples in milliseconds',[['00','0, 0'],['03','0, 3'],['30','3, 0'],['33','3, 3']]],
+  ['mask','Chances used',turns,'11']
+],({pair,mask})=>{
+  const peak=Math.max(...pair)
+  return (observations.send[pair][mask]?'Send. ':'Hold. ')+(mask!=='00'?'R ran. ':'R never ran. ')+
+    'The highest observed wall time is '+peak+' ms. '+(peak?'The window expired.':'The window is open.')+
+    ' The cache makes the same send decision.'
+})
+
+play('commit','The original run skipped its first chance',[
+  ['preview','What can you see?',[['none','Just this round'],['0','Another skip next'],['1','A callback next']],'none'],
+  ['count','How many callbacks will you run now?',[['0','None'],['1','One'],['2','Both']]]
+],({count,preview}) => {
+  const retry=count!=='0'
+  const second=preview==='none'?!retry:preview==='1'
+  const result=retry?'Your replay logs '+(count==='1'?'R':'RW')+'. ':'Your replay runs neither callback. '
+  const original=second?'The original run takes its second chance and logs R. ':'The original run skips again. '
+  if(preview==='none') return result+(second?'If the original run takes its second chance, it retries and you don’t.':'If the original run skips again, only you retry.')
+  if(second!==retry) return result+original+'Only one run retries.'
+  return result+original+(retry?'Both runs retry.':'Neither run retries.')
+})
+
+play('save','The first save (A) finishes while the second (B) is pending',[
+  ['badge','Choose a badge',[['a','Saved A'],['b','Saved B'],['wait','Saving B']]]
+],({badge}) => ({
+  a:'A succeeded, but the badge follows the current edit. B is still saving.',
+  b:'B has yet to succeed. You would be telling the user it’s safe to leave.',
+  wait:'Yes. A’s reply must leave the badge alone. B’s success changes it to Saved B.'
+}[badge]))
+
+play('last','Can the caller use the result?',[
+  ['verdict','The Promise resolved at 99 ms. The handler ran at 110 ms.',[['yes','Yes'],['no','No']]]
+],({verdict}) => (verdict==='yes'?'Yes. ':'Check when the Promise resolved. ')+
+  'The result was ready with a millisecond to spare. The handler ran later.')
+
+// For every choice the live opponent can pick a legal continuation that wins.
+// A replay with preview keeps that very input and changes only the helper bits.
+function game() {
+  const root=$('#picker')
+  const choices=make('div'), prompt=make('div'), status=make('div')
+  const entries={X:['AB','AC'],Y:['AB','BC'],Z:['AC','BC']}
+  const halves=['XY','XZ']
+  choices.className='buttons'
+  choices.setAttribute('role','group')
+  prompt.className='label'
+  status.setAttribute('role','status')
+  status.setAttribute('aria-atomic','true')
+  root.append(make('h3','Try to match the last letter'),prompt,choices)
+  finish(root,status)
+  function step(question,options,fn,focus=true) {
+    prompt.textContent=question
+    choices.replaceChildren()
+    choices.setAttribute('aria-label',question)
+    options.forEach((text,i)=>{
+      const button=make('button',text)
+      button.type='button'
+      button.dataset.value=String(i)
+      button.onclick=()=>fn(i)
+      choices.append(button)
+    })
+    if(focus) choices.firstChild.focus({preventScroll:true})
+  }
+  function start(focus) {
+    status.textContent=''
+    step('The real run starts 11. You skipped first, so you’re on the bottom row. Pick your half.',
+      ['0 · Keep X and Y','1 · Keep X and Z'],half=>{
+        const other=half?'Y':'Z'
+        let real='11'+(half?'0':'1'), own='0'+half
+        status.textContent='The real run reaches '+other+'. You can still choose '+[...halves[half]].join(' or ')+'.'
+        step('Round 3. The real run chose '+other+'. Choose your entry.',[...halves[half]],index=>{
+          own+=index
+          const mine=halves[half][index]
+          const pair=entries[other].find(p=>!entries[mine].includes(p))
+          real+=entries[other].indexOf(pair)
+          status.textContent='You picked '+mine+'. The real run picks '+pair+' from '+other+'.'
+          step('Round 4. They have '+pair+'. Which pair do you keep?',entries[mine],which=>{
+            own+=which
+            const yours=entries[mine][which]
+            const letter=[...pair].find(l=>!yours.includes(l))
+            real+=pair.indexOf(letter)
+            status.textContent='The real run picks '+letter+'. You have '+yours+'.'
+            step('Round 5. Match '+letter+' if you can.',[...yours],pos=>{
+              own+=pos
+              status.textContent='Miss. They played '+real+' and got '+letter+'. You played '+own+' and got '+yours[pos]+'.'
+              step('Run that exact input again?', ['Replay with one round of preview','Play again'],again=>{
+                if(again) return start(true)
+                const repaired='0'+real[2]+real[1]+real.slice(3)
+                status.textContent='Match. Seeing bit 3 before choosing bit 2 lets you swap them. '+real+' and '+repaired+' both select '+other+', then '+pair+', then '+letter+'.'
+                step('Try the other half.', ['Play again'],()=>start(true))
+              })
+            })
+          })
+        })
+      },focus)
+  }
+  start(false)
+}
+game()
+
+// Keep the plain, uninterrupted article available with a single switch.
+const simple=make('button','Read without exercises')
+simple.className='plain'
+simple.type='button'
+simple.onclick=()=>{
+  const on=document.body.classList.toggle('plain-reading')
+  simple.textContent=on?'Show the exercises':'Read without exercises'
+}
+toc.append(simple)
+
+</script>
+</body>
+</html>

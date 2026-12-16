@@ -1,0 +1,10 @@
+profile pieces elapsed.bits callbacks pending
+default 1 3ff0000000000003 - 1
+default 2 3ff0000000000003 - 1
+default 3 3ff0000000000004 R 0
+deadline 1 3ff0000000000003 - 1
+deadline 2 3ff0000000000003 - 1
+deadline 3 3ff0000000000004 R 0
+exact 1 3ff0000000000003 - 1
+exact 2 3ff0000000000003 - 1
+exact 3 3ff0000000000003 - 1

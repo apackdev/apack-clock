@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the research report and give the candidate version for computational results."
+title: "What a Virtual Clock Must Preserve — reproducibility materials"
+type: software
+version: "49-rc.1"
+authors:
+  - family-names: Santiago
+    given-names: Angel J
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0002-9831-4800"
+preferred-citation:
+  type: report
+  title: "What a Virtual Clock Must Preserve: The Foundations of Faithful Virtual Time"
+  authors:
+    - family-names: Santiago
+      given-names: Angel J
+      affiliation: Independent Researcher
+      orcid: "https://orcid.org/0009-0002-9831-4800"
+  year: 2026
+  version: "49-rc.1"

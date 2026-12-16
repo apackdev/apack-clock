@@ -1,0 +1,87 @@
+{
+  "turn": [
+    "§10 · One possible order in a browser",
+    "article-can-a-110-ms-reply-win-a-100-ms-timeout",
+    "The paper supplies the two controlled orders, without a production scheduling claim. In the browser illustration, the response is complete at 90 ms. The same task parses the JSON and resolves a Promise with the result at 110 ms. Those durations are illustrative. The [HTML event loop](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model) selects among runnable task queues and performs microtask checkpoints. [Promise jobs](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuepromisejob) run as microtasks. [Timers](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers) and [fetch tasks](https://fetch.spec.whatwg.org/#queue-a-fetch-task) can use different task queues. The [console example](try-it.mjs) uses a bounded loop to simulate parsing. Its 100 ms timer stays armed to make the delayed callback visible. Page 2 reports individual Chrome observations with whole milliseconds rounded down. The illustrated timeline shows the idealized client, which cancels the timer if the result wins. The [separate cancellation example](turn.mjs) leaves a second timer running as a control. Neither example measures a network."
+  ],
+  "race": [
+    "§10 · Delayed service",
+    "article-can-a-110-ms-reply-win-a-100-ms-timeout",
+    "The [console exercise](try-it.mjs) schedules native timers and logs work starting, the result handler and the timer callback. It lets both handlers run. The original Experiment C client [2] uses two handlers and cancels the losing operation. We ran it under three schedules on all three profiles. The test supplies a value without making a network request or parsing JSON. Its `reply_delivered` event records the instant just before the test resolves the Promise for that attempt. The opening assertion asks whether the caller got the second attempt’s result. Both the first and second attempts can succeed under the original client’s rules. Our added assertion fails when the first result wins. Compare [the archived runs](evidence/request.txt), [the observations](src/timeouts.json) and [the new driver](timeout.mjs). A separate control advances directly to 110 and reproduces the punctual sequence. The separate rule on page 4 uses the age at delivery to decide whether the caller can use a result."
+  ],
+  "order": [
+    "§10 · Delivery and reaction order",
+    "article-can-a-110-ms-reply-win-a-100-ms-timeout",
+    "The [separate reaction test](evidence/precision.txt) fulfills the sleep, then delivers the reply before either reaction. The original consumer logs the timeout from its handler. For each profile the second attempt wins, even with zero replies marked late."
+  ],
+  "slots": [
+    "§6 · A default clock example",
+    "article-can-the-default-clock-miss-the-same-retry",
+    "The [test](slots.mjs) checks all eight ways to take or skip three chances on each of three profiles. Only skipping all three violates the requirement to serve expiry by 2 ms. The retry is withdrawn at the end. See [archived logs](evidence/run.txt)."
+  ],
+  "pair": [
+    "§10 · When a result is ready and when it is used",
+    "article-can-a-110-ms-reply-win-a-100-ms-timeout",
+    "The [test driver](timeout.mjs) checks that the client returns the same four fields when the Promise resolves at 99 or 110 ms. The event log distinguishes the two runs. Compare the [original control](evidence/edition-49.html#article-can-a-110-ms-reply-win-a-100-ms-timeout) and [single-attempt example](attempt.test.mjs)."
+  ],
+  "transfer": [
+    "§3 · When a clean sweep transfers",
+    "article-3-what-follows-from-a-pass",
+    "Hold inputs and the observation fixed. Assuming every virtual result passes, the missing reference results are exactly what remains to check. For an inference valid for every acceptance rule, all reference results must be covered. Compare the opposite direction in conformance [3]."
+  ],
+  "read": [
+    "§2 · The first letter",
+    "article-2-the-first-letter",
+    "[The controller contract](https://github.com/spankyed/apack-clock/blob/47c192152f040a6dedfd7d94dd865e4c47903510/docs/temporal-contract.md) supplies the ordering policy. The worked example isolates what the previous wall observation changes."
+  ],
+  "coverage": [
+    "§§2–3 · Traces and transfer",
+    "article-2-the-first-letter",
+    "[Both profiles](evidence/run.txt) give the four split logs and both logs with two early wakes. The [retry test](retry.mjs) supplies the host. The shortcut belongs to this experiment."
+  ],
+  "edit": [
+    "§12 · Companion extension",
+    "article-12-should-the-request-be-sent",
+    "The research control used real reads only. The [companion script](retry.mjs) also runs the cache under the same four sample pairs and four schedules. Both versions agree on the send bit here. This is an illustration outside the scored study."
+  ],
+  "send": [
+    "§12 · Authorization after rollback",
+    "article-12-should-the-request-be-sent",
+    "The public wall maximum [1] records that expiry was observed. [Four sample pairs](evidence/authorization.txt) distinguish permanent expiry from a policy that needs the latest raw value."
+  ],
+  "preview": [
+    "§7 · Theorem 2",
+    "article-7-how-long-can-a-test-wait",
+    "Selivanov [5] and Motto Ros and Schlicht [6] give precedents for matching and binary levels. The finite count game shifts disclosure before the current decision. Each side attains both verdicts."
+  ],
+  "three": [
+    "§§8–9 · A five-round separation",
+    "article-8-the-same-zero-three-verdicts",
+    "Compare simulation [7] and possible futures [8]. The example adds multiplicities. It still loses the grouping of choices. See [both strings of 32 results](evidence/run.txt). A, B and C are abstract labels in the research."
+  ],
+  "history": [
+    "§§4–5 · Theorem 1 and the sharp bound",
+    "article-4-which-histories-may-a-clock-merge",
+    "Equality under continuation follows the response-function perspective of Adámek and colleagues [4]. The clock-specific result characterizes the necessary and sufficient state and bounds the actions needed to expose a difference. It assumes known histories."
+  ],
+  "digits": [
+    "§10 · Exact eligibility and rounded readings",
+    "article-can-a-timestamp-settle-the-deadline",
+    "The exact profile distinguishes public numbers from internal eligibility [1]. The [three boundary checks](evidence/precision.txt) test what can be inferred from the retained trace."
+  ],
+  "study": [
+    "§11 · Comparison with exact methods",
+    "article-11-could-a-simpler-method-have-done-as-well",
+    "The [commissioned challenge](evidence/edition-49.html#evidence-a-challenge-with-commissioned-applications) and the [qualifying cases](evidence/outcomes.txt) separate selected clients from qualifying families. The five mixed misses and one entirely failing reference are case counts."
+  ],
+  "restore": [
+    "§11 · What must match",
+    "article-what-does-the-application-need-to-match",
+    "The [retrospective recalculation](evidence/outcomes.txt) held schedules fixed and varied the observation. A2 allows the mirror or the archive. No source was required."
+  ],
+  "negative": [
+    "§11 · Predeclared comparison",
+    "article-11-could-a-simpler-method-have-done-as-well",
+    "The [commissioned challenge](evidence/edition-49.html#evidence-a-challenge-with-commissioned-applications) compares three exact methods on shared inputs. The 120 judgments are dependent. The recalculation changed no registered score."
+  ]
+}

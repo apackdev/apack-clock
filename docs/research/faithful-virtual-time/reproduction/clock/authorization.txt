@@ -1,0 +1,10 @@
+deadline live delivery 3 authorized 3 of 4
+deadline expired delivery 3 authorized 0 of 4
+deadline rollback delivery 3 authorized 0 of 4
+deadline late delivery 3 authorized 0 of 4
+exact live delivery 3 authorized 3 of 4
+exact expired delivery 3 authorized 0 of 4
+exact rollback delivery 3 authorized 0 of 4
+exact late delivery 3 authorized 0 of 4
+32 controlled executions. All suppressed would miss 3 live sends per profile.
+Expiry and rollback share all recorded client observations on each mask.
