@@ -89,9 +89,10 @@ try {
 }
 ```
 
-What if the host wakes late? A result can arrive after a timeout is due and still win the race.
+The timer is due at 100 ms. Could the client still accept a result that becomes usable at 110 ms?
 [Run the same request three ways](https://github.com/spankyed/apack-clock/blob/master/docs/guides/testing-timeouts.md)
-to see when the client retries and when it accepts the first result.
+to see when it retries. [The Race Your Test Never Ran](https://github.com/spankyed/apack-clock/blob/master/docs/research/faithful-virtual-time/the-race-your-test-never-ran.pdf)
+follows the same race through the browser event loop.
 
 For concurrency interleaving proofs under the common ideal-clock profile (`now`, `monotonic`, `after`, `sleep` with
 zero host jitter, single-callback-per-turn dispatch, and FIFO tie-breaking), `Clock` matches the shape that
@@ -235,12 +236,8 @@ relies on these four contracts:
 - **Executable complexity & build checks:** [scripts/package-check.mjs](https://github.com/spankyed/apack-clock/blob/master/scripts/package-check.mjs) verifies byte-for-byte build reproducibility, emitted size ceilings, `<= 1` armed timer, zero bidirectional cross-queue churn, tombstone-free cancellation, and ordered bulk promotion on `resume()` across compiled variants.
 - **Source-bound mutation testing:** `npm run mutants` mutates `src/` with no blanket suppressions, preserves raw Stryker scores, and runs [scripts/mutation-gate.mjs](https://github.com/spankyed/apack-clock/blob/master/scripts/mutation-gate.mjs) against [mutation-equivalents.json](https://github.com/spankyed/apack-clock/blob/master/mutation-equivalents.json) to fail CI on any unknown survivor, ignored mutant, incomplete run, or source/ledger drift.
 - **Implementation studies** in [technical report v3.5](https://github.com/spankyed/apack-clock/tree/master/docs/technical-report) include the original evidence and maintained experiment runners.
-
-## What does a passing virtual-time test establish?
-
-[What Your Fake Timers Aren’t Testing](https://github.com/spankyed/apack-clock/blob/master/docs/research/faithful-virtual-time/developer/output/pdf/what-your-fake-timers-arent-testing.pdf)
-follows a request through a timeout and a retry. [The research paper, proofs and executable study](https://github.com/spankyed/apack-clock/tree/master/docs/research)
-ask which observations and decisions survive the switch to virtual time.
+- **Virtual time** is the subject of [What a Virtual Clock Must Preserve](https://github.com/spankyed/apack-clock/tree/master/docs/research).
+  The paper asks which decisions a test can reproduce when the clock or the order of callbacks changes.
 
 ## What it does not do
 

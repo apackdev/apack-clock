@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four presses, three modes · What a Virtual Clock Must Preserve</title>
+<style>
+:root{--ink:#192f40;--muted:#496171;--line:#bccac7;--paper:#fcfbf6;--sea:#046659;--foam:#e2f1eb;--rust:#9f3919;--sand:#faecdf;--sans:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:auto;padding:1.5rem 5vw;max-width:62rem;color:var(--ink);background:var(--paper);font:1.16rem/1.56 Georgia,serif}
+header,footer,.label,legend,label,table,small,.note,.metrics,button{font:500 .94rem/1.5 var(--sans)}
+header,footer,nav,.heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.6rem 1.25rem}
+header,footer{border-top:2px solid var(--sea);padding:1rem 0}
+footer{margin-top:2rem;font-size:.87rem}
+a{color:var(--sea);text-underline-offset:.2em}
+a:hover{color:var(--rust)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+h1,h2,h3,p,dl{margin:0}
+h1,h2,h3{font-weight:normal;line-height:1.11;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.5rem,6.8vw,4.4rem);margin:.45em 0 .28em}
+h2{font-size:clamp(1.9rem,4.8vw,2.55rem);margin:0 0 .4em}
+p{max-width:68ch}
+p+p{margin-top:.85em}
+.lead{font-size:1.29rem;max-width:52ch}
+.label{color:var(--sea);font-weight:650;text-transform:uppercase;letter-spacing:.1em;font-size:.77rem}
+small,.note{color:var(--muted);font-size:.87rem}
+section{margin-top:2rem}
+section+section{border-top:1px solid var(--line);padding-top:1.9rem}
+section .label{display:block;margin-bottom:.55rem}
+.cycle{white-space:nowrap;color:var(--sea);font-weight:bold}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0 1rem;font-variant-numeric:tabular-nums}
+th,td{padding:.6rem .25rem;vertical-align:middle;text-align:center;border-bottom:1px solid var(--line)}
+thead th{font-weight:500;color:var(--muted);font-size:.87rem}
+th:first-child{text-align:left}
+tbody th{font-weight:650}
+.times{table-layout:fixed}
+.times th:first-child{width:24%}
+.times td{color:var(--muted)}
+.times td.on{background:var(--foam);color:var(--sea);font-weight:650;border-left:2px solid var(--paper)}
+.times .cut{border-right:2px dashed var(--rust)}
+.times .cut+td{border-left:0}
+.control{background:#fff;border:1px solid var(--line);padding:clamp(.85rem,3.3vw,1.5rem);margin:1.35rem 0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+fieldset+fieldset{margin-top:1.15rem}
+legend{padding:0;font-weight:650;margin-bottom:.5rem}
+.choices,.modes,.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.presses{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:flex;justify-content:center;align-items:center;gap:.45rem;cursor:pointer;padding:.6rem .25rem;min-height:2.95rem;border:1px solid var(--line);border-radius:.32rem}
+input{width:1.05rem;height:1.05rem;accent-color:var(--sea);margin:0;flex:none}
+label:hover{border-color:var(--sea)}
+label:has(:checked){color:var(--sea);background:var(--foam);border-color:var(--sea)}
+label:has(:focus-visible){outline:3px solid var(--rust);outline-offset:2px}
+label:has(:focus-visible) input{outline:none}
+.modes,.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:1.35rem 0 1.1rem}
+.modes div,.metrics div{text-align:center;display:grid;align-items:center;gap:.3rem;padding:.9rem .2rem;background:var(--foam);color:var(--sea)}
+.modes b,.metrics dd{font:normal 2.35rem/1 Georgia,serif;margin:0}
+.modes small{color:inherit;font-weight:600}
+.modes .lost{background:var(--sand);color:var(--rust)}
+.metrics div{background:#ebf0f3;color:var(--ink)}
+.metrics div:last-child{background:var(--ink);color:white}
+.metrics dt{font-size:.89rem}
+.response{font-size:1.12rem}
+.response strong{color:var(--sea)}
+.response .loss{color:var(--rust)}
+.report{margin-top:1rem;border:0;padding:.25rem 0;min-height:2.5rem;justify-content:flex-start;color:var(--ink)}
+.report:has(:checked){background:none}
+.plan{font-weight:bold;color:var(--sea);margin:1.1rem 0 .45rem}
+.plan+p{margin-top:0}
+button{background:none;color:var(--sea);border:1px solid var(--sea);border-radius:.32rem;padding:.55rem 1.05rem;cursor:pointer}
+button:hover{background:var(--foam)}
+.summary{margin-top:1.15rem}
+[hidden]{display:none!important}
+@media(max-width:39rem){
+  body{font-size:1.08rem;padding-top:1rem}.lead{font-size:1.2rem}
+  .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  label,table,thead th{font-size:.82rem}
+  .times th:first-child{width:29%}
+  .modes small,.metrics dt{font-size:.76rem}
+  .metrics div{align-content:space-between}
+  .modes,.metrics{gap:.28rem}
+  .modes b,.metrics dd{font-size:2rem}
+}
+@media print{
+  body{max-width:none;padding:0;font-size:11pt;background:white}
+  .control,header,button{display:none}
+  .summary[hidden]{display:block!important}
+  h1{font-size:25pt}h2{font-size:18pt}section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<span class="label">Faithful virtual time</span>
+<nav aria-label="Read"><a href="proofs.html#article">Paper and proofs</a><a href="what-a-virtual-clock-must-preserve.pdf">PDF</a></nav>
+</header>
+<main>
+<h1>Four presses, three modes</h1>
+<p class="lead">You’re copying a dashboard switch. If I tell you which two modes to expect, you can always match mine. What happens if I leave all three open?</p>
+
+<section>
+<span class="label">01 &nbsp; / &nbsp; The switch</span>
+<h2>One chance moved earlier</h2>
+<p>We each start at mode 0. A hold moves the switch one step around the dial, <span class="cycle">0 → 1 → 2 → 0</span>. A tap leaves it alone. We press our buttons four times. At an open release we can let a hold register or skip it. Otherwise we must skip.</p>
+<table class="times" aria-label="Opportunities to register a hold. The dashed line follows release two.">
+  <thead><tr><th scope="col">Release</th><th scope="col">1</th><th scope="col" class="cut">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Mine</th><td class="on">Open</td><td class="cut">Skip</td><td class="on">Open</td><td class="on">Open</td></tr>
+    <tr><th scope="row">Yours</th><td class="on">Open</td><td class="on cut">Open</td><td>Skip</td><td class="on">Open</td></tr>
+  </tbody>
+</table>
+<p>You see my decision at each release before you make yours. You can’t take a decision back. Only our <strong>final modes</strong> have to match.</p>
+</section>
+
+<section>
+<span class="label">02 &nbsp; / &nbsp; Your move</span>
+<h2>What can you still reach?</h2>
+<p>Stop at the dashed line. I’ve skipped the first hold, so I’m still at 0. I have two chances left. You have one. Choose what to do at your first two releases, then see if I can finish somewhere you can’t follow.</p>
+<form class="control" id="play" hidden>
+  <fieldset>
+    <legend>Which final modes may I choose? You know this before we start.</legend>
+    <div class="choices">
+      <label><input type="radio" name="promise" value="012" checked>All three</label>
+      <label><input type="radio" name="promise" value="01">0 or 1</label>
+      <label><input type="radio" name="promise" value="12">1 or 2</label>
+      <label><input type="radio" name="promise" value="20">2 or 0</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Your early holds</legend>
+    <div class="choices presses">
+      <label><input type="checkbox" name="first">Hold at 1</label>
+      <label><input type="checkbox" name="second">Hold at 2</label>
+    </div>
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    <div class="modes" aria-label="Your final modes" id="modes"></div>
+    <p class="response" id="explanation"></p>
+  </div>
+</form>
+<p>Suppose I promise to finish at <strong>1 or 2</strong>. Take one early hold. That puts you at 1. At the last release, stay there if I finish at 1 or take the hold if I finish at 2. For <strong>0 or 1</strong> take no early holds. For <strong>2 or 0</strong> take both.</p>
+<p>That works for each promised pair, even if I take the first hold. With no promise, I can still reach all three modes from either position at the dashed line. Every early choice of yours leaves one mode out.</p>
+</section>
+
+<section>
+<span class="label">03 &nbsp; / &nbsp; Repair the schedule</span>
+<h2>How far ahead must you see?</h2>
+<p>In the original schedule you need my decision at release 3 before you answer release 2. The paper counts a report at every start and release, plus a final report when pending callbacks finish. The next start always reports zero. It takes <strong>two extra reports</strong> to learn <strong>one future choice</strong>.</p>
+<p>Try moving one of your opportunities to release 3. Can you match me without looking ahead?</p>
+<form class="control" id="repair" hidden>
+  <fieldset>
+    <legend>Move one opportunity on your switch</legend>
+    <div class="choices">
+      <label><input type="radio" name="move" value="0" checked>Original</label>
+      <label><input type="radio" name="move" value="1">1 → 3</label>
+      <label><input type="radio" name="move" value="2">2 → 3</label>
+      <label><input type="radio" name="move" value="4">4 → 3</label>
+    </div>
+  </fieldset>
+  <label class="report"><input type="checkbox" name="compact">Omit the four fixed start reports on both sides</label>
+  <div aria-live="polite" aria-atomic="true">
+    <p class="plan" id="schedule"></p>
+    <p id="strategy"></p>
+    <dl class="metrics" aria-label="Minimum extra reports">
+      <div><dt>Yes or no · β</dt><dd id="binary"></dd></div>
+      <div><dt>Named pair · π</dt><dd id="pair"></dd></div>
+      <div><dt>All three · D</dt><dd id="joint"></dd></div>
+    </dl>
+    <p class="note" id="budget"></p>
+  </div>
+</form>
+
+<div class="summary" id="fallback">
+<p>Moving your first or second opportunity to release 3 solves the problem. Either move lets you copy my holds in order, remembering an earlier choice if necessary. Moving the last opportunity makes you finish too soon.</p>
+<table>
+  <thead><tr><th scope="col">Your releases</th><th scope="col">β</th><th scope="col">π</th><th scope="col">D</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">1, 2, 4</th><td>0</td><td>0</td><td>2</td></tr>
+    <tr><th scope="row">2, 3, 4</th><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th scope="row">1, 3, 4</th><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th scope="row">1, 2, 3</th><td>2</td><td>2</td><td>2</td></tr>
+  </tbody>
+</table>
+<p>These are minimum extra reports under the nine-report convention. Omit the fixed starts and each 2 becomes 1. Each 0 stays 0.</p>
+</div>
+<p><strong>Reading the scores.</strong> Each score is the fewest extra reports you need to guarantee a match. For β, you get a separate plan for each yes-or-no question about the final mode. For π, you get a separate plan for each promised pair and must name the right mode. For D, one plan has to match every run.</p>
+<p>The scores cover all eight ways I can choose my holds, independently of the example above. See <a href="proofs.html#article">§§6–8 of the paper</a> for the general result.</p>
+</section>
+
+<section>
+<div class="heading"><span class="label">About this exercise</span><button type="button" id="reset" hidden>Start over</button></div>
+<p class="note">This page models the choice to register a hold. A release can involve more than one callback. Taps, double taps and the final drain add no hold decisions. With JavaScript enabled, this page computes scores from the rules in your browser. It uses no application traces.</p>
+</section>
+</main>
+<footer><span>What a Virtual Clock Must Preserve</span><a href="README.md">Reading guide</a></footer>
+<script>
+'use strict'
+const modes = [0, 1, 2]
+const play = document.querySelector('#play')
+const repair = document.querySelector('#repair')
+const reset = document.querySelector('#reset')
+const get = id => document.getElementById(id)
+
+function compare() {
+  const fields = play.elements
+  const at = Number(fields.first.checked) + Number(fields.second.checked)
+  const advance = (at + 1) % 3
+  const missing = (at + 2) % 3
+  get('modes').innerHTML = modes.map(mode => {
+    const way = mode === at ? 'Skip at 4' : mode === advance ? 'Hold at 4' : 'Out of reach'
+    return '<div class="' + (mode === missing ? 'lost' : '') + '"><b>' + mode + '</b><small>' + way + '</small></div>'
+  }).join('')
+  const finish = ['skip both remaining holds', 'hold at 3 and skip at 4', 'hold at both 3 and 4']
+  get('explanation').innerHTML = fields.promise.value.includes(String(missing))
+    ? '<strong class="loss">I can finish at ' + missing + '.</strong> I’ll ' + finish[missing] + '. You can finish only at ' + at + ' or ' + advance + '.'
+    : '<strong>You can match either outcome.</strong> Skip the last hold if I finish at ' + at + ', or take it if I finish at ' + advance + '.'
+}
+
+// Work in the hold model. Starts and the drain carry no independent choice.
+function runs(slot = 1, word = '') {
+  if (slot > 4) return [{word, end: [...word].filter(x => x === '1').length % 3}]
+  const skip = runs(slot + 1, word + '0')
+  return slot === 2 ? skip : skip.concat(runs(slot + 1, word + '1'))
+}
+
+function required(rows, observe, enabled, stride) {
+  // At each observed prefix one reply must work for every remaining run.
+  function wins(group, release, mode, extra) {
+    if (release === 5) return group.every(row => observe(row.end) === observe(mode))
+    const known = new Map()
+    for (const row of group) {
+      const prefix = row.word.slice(0, release + extra)
+      if (!known.has(prefix)) known.set(prefix, [])
+      known.get(prefix).push(row)
+    }
+    for (const part of known.values()) {
+      const skip = wins(part, release + 1, mode, extra)
+      if (skip) continue
+      if (!enabled.includes(release) || !wins(part, release + 1, (mode + 1) % 3, extra)) return false
+    }
+    return true
+  }
+  for (let preview = 0; preview < 4; preview++) {
+    if (wins(rows, 1, 0, preview)) return preview * stride
+  }
+  throw new Error('Missing final mode')
+}
+
+function score() {
+  const fields = repair.elements
+  const move = Number(fields.move.value)
+  const enabled = [1, 2, 3, 4].filter(n => n !== (move || 3))
+  const compact = fields.compact.checked
+  const stride = compact ? 1 : 2
+  const rows = runs()
+  const exact = mode => mode
+  const cost = (data, target) => required(data, target, enabled, stride)
+  // With three labels every nonconstant binary cut isolates one label.
+  const binary = Math.max(...modes.map(i => cost(rows, mode => mode === i)))
+  const pair = Math.max(...modes.map(i => cost(rows.filter(row => row.end !== i), exact)))
+  const joint = cost(rows, exact)
+  get('schedule').textContent = 'Your holds are optional at releases ' + enabled.join(', ') + '.'
+  get('strategy').textContent = {
+    0: 'Copy my decisions at 1, 3 and 4 onto your releases 1, 2 and 4. At 2 you need a preview of 3.',
+    1: 'Remember my decision at 1 until your release 2. Copy my decisions at 3 and 4 as they happen.',
+    2: 'Our opportunities now line up. Copy each decision as it happens.',
+    4: 'At 3 you must commit before I decide at 4. Even if I skip my first two holds, I can still finish at 0 or 1. A preview lets you copy my three decisions in order.'
+  }[move]
+  get('binary').textContent = binary
+  get('pair').textContent = pair
+  get('joint').textContent = joint
+  get('budget').textContent = 'Minimum extra reports. ' + (compact
+    ? 'Five reports per run. Consecutive releases are one report apart.'
+    : 'Nine reports per run. Consecutive releases are two reports apart.')
+}
+
+play.addEventListener('change', compare)
+repair.addEventListener('change', score)
+reset.addEventListener('click', () => {
+  play.reset()
+  repair.reset()
+  compare()
+  score()
+  play.querySelector('input').focus()
+})
+compare()
+score()
+play.hidden = repair.hidden = reset.hidden = false
+get('fallback').hidden = true
+</script>
+</body>
+</html>

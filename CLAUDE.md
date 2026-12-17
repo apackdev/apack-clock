@@ -49,9 +49,10 @@ and this file holds internal design details, vocabulary, proof-domain bounds, an
   - Variant scoping uses `CLOCK_VARIANT=clock|deadline-clock|exact-clock|all` in `vitest.config.ts`,
     `stryker.config.mjs`, and `.github/workflows/ci.yml`.
 - `docs/temporal-contract.md` is the canonical contract; `docs/technical-report/` holds the flat v3.5 technical report, editable manuscript, build entry point, and maintained experiment runners; `docs/wont-do/` records intentionally declined optimizations, alternative contract policies, and revisit triggers.
-- `docs/guides/timeout-order.mjs` exercises the maintained Experiment C client. `docs/research/README.md` introduces the
-  separate virtual-time study. Keep the contents of `docs/research/faithful-virtual-time/` identical to the verified
-  candidate. Put corrections and guidance outside that directory. Run its `verify.py` before replacing a snapshot.
+- `docs/guides/timeout-order.mjs` exercises the maintained Experiment C client. Keep live examples in `docs/guides/`.
+  `docs/research/README.md` introduces the separate study. The reading copies in `docs/research/faithful-virtual-time/`
+  are a curated selection. Keep the full archive, third-party sources, fixtures and captures out of this tree.
+  Verify provenance before replacing an edition, update its SHA256SUMS and run `python3 -B scripts/check-research.py`.
 - `scripts/` is what CI and a release run: build determinism, size ceilings, and deterministic complexity/resource
   checks (`package-check.mjs`), consumer runtime + TS 5.7 ES2023 typecheck smoke (`package-smoke.mjs`), `publint` +
   `attw` (`package-lint.mjs`), the check that no workflow publishes to npm (`workflows-check.mjs`), and the

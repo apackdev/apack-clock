@@ -1,8 +1,0 @@
-Two controllers, real and cached zero, 32 masks per arm, 128 executions.
-plain same counts, different verdicts 2 of 32
-Remaining sets through cut 3 ABC, then AB/A=6 AB/B=6 AC/A=6 AC/C=6 BC/B=4 BC/C=4
-Minimum preview read to cached 1, cached to read 0. Disclosure constraints checked.
-flip same counts, different verdicts 16 of 32
-Remaining sets through cut 3 ABC, then AB/A=6 AB/B=6 AC/A=6 AC/C=6 BC/B=4 BC/C=4
-Minimum preview read to cached 1, cached to read 0. Disclosure constraints checked.
-SHA-256 of canonical public observations d7a81bd219752f6a049da038e220ad0f707ddbe8b8f8eb122bfc1212ca14032b

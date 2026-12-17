@@ -1,6 +1,0 @@
-Two injected controllers, 32 masks per side per controller, 128 executions.
-plain minimum preview H to V 1, V to H 0. All response words checked.
-Through epoch 4 ABC, then AB/A=6 AB/B=6 AC/A=6 AC/C=6 BC/B=4 BC/C=4
-flip minimum preview H to V 1, V to H 0. All response words checked.
-Through epoch 4 ABC, then AB/A=6 AB/B=6 AC/A=6 AC/C=6 BC/B=4 BC/C=4
-SHA-256 of canonical public observations ed6ecf16b9b3f4d7a85e2bc517f3ec069b4697f8375b6ce81c5fe886a574342c

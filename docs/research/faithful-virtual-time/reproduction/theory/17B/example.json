@@ -1,9 +1,0 @@
-{
-  "model": "serial-P",
-  "a": 8,
-  "targets": [1, 9, 17],
-  "left": {"q": 4, "order": [1, 9, "D", 17]},
-  "right": {"q": 4, "order": [1, "D", 9, 17]},
-  "readings": [[0, 25]],
-  "observation": "rank"
-}

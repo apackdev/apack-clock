@@ -3,6 +3,9 @@
 Canonical Experiment C consumer, strengthened independent trace monitor, runner, and specification suite from Technical Report v3.5 ([`../../report.pdf`](../../report.pdf)).
 
 [Run three timeout schedules](../../../guides/testing-timeouts.md) with this coordinator using Node alone.
+Then compare delivery at 99, 100 and 110 ms with the decision at 110 ms. The [virtual-time paper](../../../research/README.md)
+uses the earlier coordinator linked below.
+
 The full suite below additionally needs Git checkouts of the clock and orderings projects to record both revision IDs.
 
 ## Files

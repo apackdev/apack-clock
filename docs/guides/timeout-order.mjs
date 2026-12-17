@@ -41,7 +41,7 @@ function delayedHost() {
   }
 }
 
-async function simulate(schedule) {
+async function simulate(schedule, firstDelivery = 110) {
   const host = schedule === 'punctual' ? null : delayedHost()
   const driver = host?.controller ?? new TestClock({ wall: 10_000 })
   const { clock } = driver
@@ -52,14 +52,13 @@ async function simulate(schedule) {
       const { promise, resolve } = Promise.withResolvers()
       attempts.set(number, { start: clock.monotonic(), resolve })
       // A cancelled request can still deliver a result. The client must ignore it.
-      return { promise, cancel() { cancelled.push(number) } }
+      return { attempt: number, promise, cancel() { cancelled.push(number) } }
     },
   }
-  async function reply(number) {
+  function deliver(number) {
     const attempt = attempts.get(number)
     attempt.delivered = clock.monotonic()
     attempt.resolve('payload-' + number)
-    await checkpoint()
   }
 
   try {
@@ -67,11 +66,14 @@ async function simulate(schedule) {
     const result = runReliableRequest(clock, transport, DEFAULT_POLICY, {
       onEvent: event => events.push(event),
     })
-    if (host) host.moveTo(110)
-    else await driver.advance(110) // Services the timer at 100 along the way.
+    if (host) host.moveTo(firstDelivery)
+    else await driver.advance(firstDelivery) // Services the timer at 100 along the way.
 
     if (schedule === 'timeout first') await host.service(100)
-    await reply(1)
+    deliver(1)
+    // Resolving the Promise queues a reaction. Move the reading before yielding to it.
+    if (schedule === 'result first') host.moveTo(110)
+    await checkpoint()
     if (schedule === 'result first') await host.service(undefined) // Already cancelled.
 
     if (schedule === 'timeout first') {
@@ -81,7 +83,8 @@ async function simulate(schedule) {
     if (schedule !== 'result first') {
       if (host) host.moveTo(175)
       else await driver.advance(65)
-      await reply(2)
+      deliver(2)
+      await checkpoint()
     }
 
     assert.equal(events.at(-1)?.type, 'terminal')
@@ -89,15 +92,17 @@ async function simulate(schedule) {
     assert.equal(outcome.kind, 'succeeded')
     assert.equal(outcome.value, 'payload-' + outcome.attempt)
     assert.deepEqual(cancelled, schedule === 'result first' ? [] : [1])
+    assert.equal(attempts.size, outcome.attempt)
     assert.equal(driver.waiting(), 0)
     const accepted = attempts.get(outcome.attempt)
-    return [
-      events.find(event => event.type === 'attempt_timeout')?.activeMs,
-      attempts.get(2)?.start,
-      outcome.attempt,
-      accepted.delivered,
-      accepted.delivered - accepted.start,
-    ]
+    return {
+      timeout: events.find(event => event.type === 'attempt_timeout')?.activeMs,
+      retry: attempts.get(2)?.start,
+      outcome,
+      deliveredAt: accepted.delivered,
+      ageAtDelivery: accepted.delivered - accepted.start,
+      ageAtUse: clock.monotonic() - accepted.start,
+    }
   } finally {
     driver.close()
   }
@@ -110,7 +115,22 @@ for (const [schedule, expected] of [
   ['timeout first', [110, 160, 2, 175, 15]],
   ['result first', [undefined, undefined, 1, 110, 110]],
 ]) {
-  const actual = await simulate(schedule)
+  const { timeout, retry, outcome, deliveredAt, ageAtDelivery } = await simulate(schedule)
+  const actual = [timeout, retry, outcome.attempt, deliveredAt, ageAtDelivery]
   assert.deepEqual(actual, expected)
   console.log([schedule, ...actual.map(value => value ?? '—')].join(' | '))
+}
+
+// Identical return values can conceal opposite answers to a delivery deadline.
+console.log('delivery | use | timely at delivery? | timely at use?')
+for (const [readyAt, expected] of [[99, true], [100, false], [110, false]]) {
+  const { outcome, ageAtDelivery, ageAtUse } = await simulate('result first', readyAt)
+  assert.deepEqual(outcome, { kind: 'succeeded', value: 'payload-1', attempt: 1, elapsedMs: 110 })
+  assert.equal(ageAtDelivery, readyAt)
+  assert.equal(ageAtUse, 110)
+  const timelyAtDelivery = ageAtDelivery < DEFAULT_POLICY.timeoutMs
+  const timelyAtUse = ageAtUse < DEFAULT_POLICY.timeoutMs
+  assert.equal(timelyAtDelivery, expected)
+  assert.equal(timelyAtUse, false)
+  console.log([ageAtDelivery, ageAtUse, timelyAtDelivery, timelyAtUse].join(' | '))
 }

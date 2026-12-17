@@ -1,8 +1,0 @@
-At handoff the original deadline 1 is infeasible. A fresh deadline 2 is feasible.
-Earlier B answers first response only. Initial look inserts W before D and E.
-One slot per epoch, four jobs, four epochs, delays 0 to 4.
-89600 compiled calendars, 1 requiring every label.
-An earlier binding window or a missing middle epoch defeats the slot test.
-Equal complete records. F and G fail both ways, common G only forward, common K both ways.
-Slotless look at active 0 represents bypass. Epoch 2 sets marker or switch.
-Both first assignment bits still possible at reply 2 for previews 0, 1, 2, 5 and 12.

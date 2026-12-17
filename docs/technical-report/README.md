@@ -8,7 +8,9 @@ Research draft v3.5 · 9 December 2026 · Not peer reviewed
 
 This report covers the clock implementations and their conformance studies. For a test you can run today, see
 [Can a 110 ms result beat a 100 ms timeout?](../guides/testing-timeouts.md).
-The [later paper on faithful virtual time](../research/README.md) shares this report’s main title and has its own evidence.
+The later paper [*What a Virtual Clock Must Preserve*](../research/README.md) shares this report’s main title.
+Its subtitle is *The foundations of faithful virtual time*. It asks which decisions survive a change of clock or schedule.
+[The Race Your Test Never Ran](../research/faithful-virtual-time/the-race-your-test-never-ran.pdf) introduces that question for JavaScript developers.
 
 The [v3.5 release](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) preserves the published study files.
 The experiments here also include later work. In particular, [Experiment C](experiments/experiment-c/README.md) now distinguishes

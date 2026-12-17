@@ -17,7 +17,7 @@ node docs/guides/timeout-order.mjs
 The [example](timeout-order.mjs) uses the current [Experiment C request coordinator](../technical-report/experiments/experiment-c/consumer.ts).
 It imports the default clock and its matching test driver from this checkout. There’s no installation, server or real-time wait.
 
-In every run, the first result becomes available to client code at 110 ms. If the client retries, its second result arrives at 175 ms.
+In the first three runs, the first result becomes available to client code at 110 ms. If the client retries, its second result arrives at 175 ms.
 Event times are in active milliseconds from the first send. We measure the age of each result from **its own** send.
 
 | Schedule | First timeout handled | Retry starts | Result accepted | Age |
@@ -37,13 +37,38 @@ With `TestClock`, advancing to 110 ms visits the deadline at 100 ms along the wa
 before we supply the first result. In the two other runs we give `ClockController` [custom time sources](../../README.md#source-contracts-clocksources)
 so we can move the clock reading to 110 ms while holding the wakeup back.
 
-Now we can try both orders. In one run the timeout handler cancels the first attempt and starts the backoff.
-In the other, the result handler finishes the attempt and cancels the pending sleep before the host delivers the wakeup.
-The script lets the Promise reactions finish between those two events.
+At 110 ms the host can deliver the wakeup first. The timeout handler cancels the first attempt and starts the backoff.
+If we deliver the result first instead, its handler finishes the attempt and cancels the pending sleep before the host
+can deliver the wakeup. In both runs the script lets the Promise reactions finish before taking the next step.
 
 One way this can happen in a browser is for the response bytes to arrive at 90 ms, followed by 20 ms of synchronous parsing.
 The code that finishes parsing can queue the result handler before the browser gets another turn to run the timer.
-The test starts with the usable value at 110 ms. It makes no assumption about when the server sent the bytes.
+All three schedules supply the usable value at 110 ms. We leave the time the server sent the bytes unspecified.
+
+## What if the result was ready at 99 ms?
+
+Suppose the download still takes 90 ms, but parsing now takes only 9 ms. The result is ready with a millisecond to spare.
+If the caller sees the result at 110 ms, can it tell that anything changed?
+
+The second half of the example keeps the wakeup on hold. It resolves the first attempt’s Promise at 99, 100 or 110 ms.
+Resolving the Promise queues a reaction. The script moves the clock to 110 ms before yielding to that reaction.
+The returned fields are identical in all three runs.
+
+```js
+const outcome = { kind: 'succeeded', value: 'payload-1', attempt: 1, elapsedMs: 110 }
+```
+
+Record when the transport delivers the usable result. Then read the clock again just before the caller would use it.
+Which of these attempts meets your deadline?
+
+| Delivered at | Decision at | Less than 100 ms old at delivery? | Less than 100 ms old at use? |
+| ---: | ---: | --- | --- |
+| 99 ms | 110 ms | Yes | No |
+| 100 ms | 110 ms | No | No |
+| 110 ms | 110 ms | No | No |
+
+If the deadline applies to delivery, rejecting every result with `elapsedMs >= 100` would throw away a valid answer in
+the first row. If the deadline applies when you act on the result, even that first answer is too old.
 
 ## Pick the rule you mean
 
@@ -63,6 +88,6 @@ rounding rules and delivery guarantees.
 
 ## Go further
 
-* [What Your Fake Timers Aren’t Testing](../research/faithful-virtual-time/developer/output/pdf/what-your-fake-timers-arent-testing.pdf) follows the request from the test to the browser.
-* [The pinned study](../research/faithful-virtual-time/paper/request.md) checks three profiles, the exact boundary and delayed acceptance.
-  [Research notes](../research/README.md) explain which revision it uses.
+* [Runnable examples](examples/README.md) let you try native timers, change the order of two saves and compare clock profiles.
+* [The Race Your Test Never Ran](../research/faithful-virtual-time/the-race-your-test-never-ran.pdf) follows the request from the test to the browser.
+* [What makes virtual time faithful?](../research/README.md) connects this example to the paper and explains which revision the research used.

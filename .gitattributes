@@ -3,6 +3,7 @@ docs/temporal-contract.md text eol=lf
 LICENSE-MIT text eol=lf
 LICENSE-APACHE text eol=lf
 
-# The archived research manifest checks the exact distribution bytes.
-docs/research/faithful-virtual-time/** -text
-docs/research/faithful-virtual-time/reproduction/vendor/** linguist-vendored
+# Keep the reading copies byte-stable on every platform.
+docs/research/faithful-virtual-time/** text eol=lf
+docs/research/faithful-virtual-time/*.pdf binary
+docs/research/faithful-virtual-time/*.html linguist-generated=true

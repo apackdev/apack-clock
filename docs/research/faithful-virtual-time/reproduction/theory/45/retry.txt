@@ -1,7 +1,0 @@
-Reference read, slots 1 and 2. Delivery epochs only, after preparation.
-cached 12 masks 0..3 -/- W/- -/W W/- preview impossible
-cached 11 masks 0..3 -/- W/- W/- WR/- preview 1
-read 12 masks 0..3 -/- R/- -/R R/W preview 0
-read 11 masks 0..3 -/- R/- R/- RW/- preview 1
-32 schedules and controls per profile. Four checked proofs.
-SHA-256 of canonical controller records dd302e114e97be5cac623997c6a9e56973e562ff3526be78d221cea204927140
