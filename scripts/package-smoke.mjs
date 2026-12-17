@@ -21,7 +21,12 @@ try {
   if (!fs.existsSync(tarball)) throw new Error(`No tarball at ${tarball}`)
   fs.writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }))
   run(['install', '--no-audit', '--no-fund', '--no-package-lock', tarball], consumer)
-  const contractDoc = path.join(consumer, 'node_modules', '@apackdev', 'clock', 'docs', 'temporal-contract.md')
+  const installed = path.join(consumer, 'node_modules', '@apackdev', 'clock')
+  const packedReadme = fs.readFileSync(path.join(installed, 'README.md'))
+  if (!packedReadme.equals(fs.readFileSync(path.join(root, 'README.md')))) {
+    throw new Error('Installed README.md differs from the checkout')
+  }
+  const contractDoc = path.join(installed, 'docs', 'temporal-contract.md')
   if (!fs.existsSync(contractDoc)) throw new Error('Packed tarball is missing docs/temporal-contract.md linked from README.md')
   // npm can include a README next to an explicitly packaged file.
   const extraDocs = fs.readdirSync(path.dirname(contractDoc)).filter(name => name !== 'temporal-contract.md')
@@ -221,7 +226,7 @@ void EXACT_MAX_TIMER_MS
   }))
   execFileSync(process.execPath, [tsc57, '--noEmit', '-p', 'tsconfig.node.json'], { cwd: consumer, stdio: 'inherit' })
   // The README's first example, as it is written there, run with its types stripped: it logs what ran, in order.
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8').replace(/\r\n/g, '\n')
+  const readme = packedReadme.toString('utf8').replace(/\r\n/g, '\n')
   const example = /```ts\n([\s\S]*?)```/.exec(readme)?.[1]
   if (!example) throw new Error('The README has no ts example')
   fs.writeFileSync(path.join(consumer, 'example.mts'), example)

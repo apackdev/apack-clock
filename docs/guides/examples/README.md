@@ -1,7 +1,8 @@
 # Try the races in JavaScript
 
-Start with the [timeout guide](../testing-timeouts.md). Then run these commands from this directory with Node 24.16.0.
-No package installation or network connection is needed.
+Start with the [timeout guide](../testing-timeouts.md). To try the examples, open a checkout of
+[apack-clock](https://github.com/spankyed/apack-clock) and run `cd docs/guides/examples` from its root.
+Run the commands below from that directory with Node 24.16.0. They need no package installation or network connection.
 
 | Run | What to look for |
 | --- | --- |
@@ -14,8 +15,23 @@ No package installation or network connection is needed.
 | `node slots.mjs` | Move one wake opportunity past a cancellation check. Compare all three clock profiles. |
 | `node retry.mjs` | Compare cached and fresh readings on the deadline and experimental exact clocks. Does the final send decision reveal what changed? |
 
-The examples that use apack-clock import this checkout’s sources directly. Where [the essay](../../research/faithful-virtual-time/the-race-your-test-never-ran.pdf)
-refers to `timeout.mjs`, run [`../timeout-order.mjs`](../timeout-order.mjs) here. It uses the default clock and the
+## Following the essay
+
+[The Race Your Test Never Ran](../../research/faithful-virtual-time/the-race-your-test-never-ran.pdf) describes
+`timeout.mjs` from the original study. To run the same three schedules on the current client, use
+`node ../timeout-order.mjs`. The [maintained example](../timeout-order.mjs) separates moving the clock,
+waking it and letting the Promise handlers run.
+
+| In the essay | In the maintained example | What happens |
+| --- | --- | --- |
+| `host.move(110)` | `host.moveTo(110)` | Change the clock reading without delivering a wakeup. |
+| `await host.offer()` | `await host.service(100)` | Deliver the wakeup due at 100 ms, even if the clock now reads 110 ms. |
+| `await deliver(1)` | `deliver(1)` followed by `await checkpoint()` | Resolve the first attempt and let its handlers run. |
+
+In “One millisecond to spare”, the clock moves to 110 ms **between** `deliver(1)` and the checkpoint.
+That lets the example distinguish when the value became usable from when the caller acted on it.
+
+The examples import this checkout’s sources directly. The timeout example uses the default clock and the
 [current coordinator](../../technical-report/experiments/experiment-c/consumer.ts), including the
 [abort handling fix](https://github.com/spankyed/apack-clock/pull/36). The [research](../../research/README.md)
 used [revision 47c1921](https://github.com/spankyed/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510).

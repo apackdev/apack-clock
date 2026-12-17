@@ -89,6 +89,15 @@ const layouts = {
 }
 const samples = ['00', '03', '30', '33']
 
+// A fresh read puts R first. With the cached zero, W goes first and the
+// client can cancel R only if the check (/) comes before the next wake.
+const expectedTraces = {
+  split:       { '00': '-/-', '10': 'R/-', '01': '-/R', '11': 'R/W' },
+  cached:      { '00': '-/-', '10': 'W/-', '01': '-/W', '11': 'W/-' },
+  early:       { '00': '-/-', '10': 'R/-', '01': 'R/-', '11': 'RW/-' },
+  cachedEarly: { '00': '-/-', '10': 'W/-', '01': 'W/-', '11': 'WR/-' }
+}
+
 async function measure(Controller) {
   const results = {}
   for (const [name, layout] of Object.entries(layouts)) {
@@ -97,6 +106,8 @@ async function measure(Controller) {
       row[mask] = (await checkRetry(Controller, { mask, ...layout })).trace
     }
   }
+  assert.deepEqual(results, expectedTraces)
+
   results.send = {}
   for (const pair of samples) {
     const walls = [...pair].map(Number)

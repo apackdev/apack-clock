@@ -146,3 +146,16 @@ npm run package:lint
 npm run package:smoke
 npm run workflows:check
 ```
+
+## Checking research before a push
+
+Run `python3 -B scripts/check-research.py` from the root with Python 3.9 or newer. It checks the entire
+`docs/research/` selection, both frozen PDF digests, the reading manifest and local links. Review the contents
+and distribution rights separately.
+
+For a full clone with no other hooks configured, use `git -c core.hooksPath=.githooks push origin HEAD` to check
+the research paths in **each outgoing commit** before sending it. This includes files added and then deleted.
+Git checks all reachable history when creating a new remote ref. Fetch an existing remote branch first if its
+tip is missing locally. The hook rejects unexpected paths and file types under `docs/research/`.
+If you already use hooks, pass the same ref updates to `.githooks/pre-push` from your existing hook and
+propagate its exit status. The one-command override would otherwise skip your hooks.

@@ -31,29 +31,34 @@ and how much a simulator must know about the future to reproduce a decision as e
 
 Try the four-press exercise. If you know in advance which two modes the reference can finish in, you can match either
 one without looking ahead. Now try to keep all three modes available with a single strategy. You need two extra reports
-to see one future choice. Counting only releases cuts the cost to one report. Converting either count to milliseconds would require a timing model.
+to see one future choice. Omitting the fixed start reports cuts the cost to one report. Converting either count to milliseconds would require a timing model.
 
 The experiment uses isolated handlers, a designed listener and controlled opportunities to run callbacks.
 Whether a deployed application both needs and allows this full three-way choice remains open.
 
 **To use the HTML editions**, download the files and open them in a browser. GitHub displays their source.
 Each page works offline on its own. Keep the [reading files](faithful-virtual-time/) together for links between them.
+For the [Node examples](../guides/examples/README.md), use a checkout of the repository. The commands marked
+**Private archive only** document the original study and require files outside the checkout.
 
 ## What did the challenge show?
 
-Of 14 qualifying clients that passed under punctual service, six had an unsafe outcome under the reference rules.
-In all six comparisons the readings, service opportunities and allowed delays changed together. The results cannot
-isolate the cause or estimate how common this is in applications.
+Eight AI sessions sharing a workspace produced 24 test clients, each with two drivers. Six clients repeated
+earlier decision logic, leaving 18 distinct families against a target of 22.
 
-Only 18 families qualified against a target of 22. The proposed checker, enumeration and dynamic programming
-each answered all 120 questions correctly. The challenge established no practical advantage. A later analysis
-showed that none of its 48 drivers could have exposed the gap between pairwise and joint replay.
+Of the 18 qualifying clients, 14 passed when timers ran punctually. Six of those 14 could fail on a schedule
+the client was meant to handle. In all six comparisons, clock readings, service opportunities and allowed delays
+changed together. The results cannot isolate the cause or tell us how often this happens in deployed applications.
+
+The proposed checker, enumeration and dynamic programming each answered all 120 questions correctly.
+The challenge established no practical advantage. A later analysis showed that none of the 48 drivers
+could have exposed the gap between pairwise and joint replay.
 
 ## Which version should I use?
 
 - For **package guarantees**, use the [temporal contract](../temporal-contract.md). The [request coordinator](../technical-report/experiments/experiment-c/README.md) is an example client.
 - For the **paper's case study**, the clock and coordinator were pinned to [`47c1921`](https://github.com/spankyed/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510). [PR #36](https://github.com/spankyed/apack-clock/pull/36) later fixed a case where the coordinator reported a caller abort as clock closure. The runnable guide uses the maintained code.
-- For **implementation and conformance studies**, use [technical report v3.5](../technical-report/README.md), subtitled *Contracts and Conformance for JavaScript Time Services*. It shares the paper's main title and has a separate evidence record.
+- For **implementation and conformance studies**, use [technical report v3.5](../technical-report/README.md), subtitled *Contracts and Conformance for JavaScript Time Services*. It shares the paper’s main title. The [v3.5 release](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) contains its original evidence.
 
 This selection includes reading copies and teaching examples. The full research archive remains private.
 [Sources, adaptations and disclosures](faithful-virtual-time/NOTICES.md)

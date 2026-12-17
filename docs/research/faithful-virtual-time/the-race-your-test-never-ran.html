@@ -31,6 +31,7 @@ p:last-child{margin-bottom:0}
 .kicker{font-weight:700;letter-spacing:.128em;color:var(--green);font-size:.74rem;text-transform:uppercase}
 .intro{font-size:1.26em;line-height:1.41;letter-spacing:-.014em}
 .pull{font:normal 1.44em/1.25 var(--serif);letter-spacing:-.026em;color:var(--green);margin:1.08em 0 .76em;max-width:25em;text-wrap:pretty}
+.run-note{font:1rem/1.48 var(--sans);margin:1em 0;padding:.85em 1em;background:var(--foam);color:var(--ink);border-left:3px solid var(--green)}
 .aside{color:var(--grey);padding:1em 0 0 1.2em;margin:1.45em 0;border-top:1px solid var(--rule);position:relative}
 .aside::before{content:"";width:.55em;height:.55em;background:var(--red);border-radius:50%;position:absolute;left:0;top:1.42em}
 code,.pairs{font-family:var(--mono);font-size:.85em}
@@ -395,13 +396,14 @@ result 111</samp></pre>
   <p>Our test failed because it expected a retry. With this object as <code>result</code>, the Node assertion <code>assert.equal(result.attempt, 2)</code> throws. The first attempt won.</p>
   <h3>What if the server waits until 110 ms to reply?</h3>
   <p>Then there’s no JSON to parse at 100&nbsp;ms. The timer might run before the server even replies. If both tasks are ready in separate queues, the browser may pick either queue first. <span data-note="turn">A busy thread can delay the timer without giving the network task priority.</span></p>
-  <p class="aside">Your times will vary. Check when the work actually started. The loop stops after ten million iterations even if the clock freezes. Run <code>node turn.mjs</code> to see the cancellation.</p>
+  <p class="aside">Your times will vary. Check when the work actually started. The loop stops after ten million iterations even if the clock freezes. <span class="web-note">For the <a href="https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md">Node examples</a>, run <code>cd docs/guides/examples</code> from the root of an apack-clock checkout. </span>Run <code>node turn.mjs</code> to see the cancellation.</p>
 </section>
 
 <section id="advance" data-nav="Inside advance()">
   <div class="kicker">03 &nbsp; / &nbsp; Reproducing the result</div>
   <h2>Where did the test choose an order?</h2>
   <p>Here are two runs from <code>timeout.mjs</code>. Each request starts at zero. In the first run, <code>driver</code> advances the fake clock and <code>deliver(1)</code> supplies the first result.</p>
+  <aside class="web-note run-note"><strong>In the current checkout</strong>, run <code>node ../timeout-order.mjs</code> from <code>docs/guides/examples</code>. The <a href="https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md#following-the-essay">example guide</a> shows how the original helpers map to today’s code.</aside>
   <pre><code>await driver.advance(110)
 await deliver(1)</code></pre>
   <p>The first line does more than set the time. On the way to 110&nbsp;ms, <code>advance</code> stops at 100, runs the timer and lets the timeout handler cancel the attempt. By the time you reach the second line, you’ve lost the chance to try the other order.</p>
@@ -581,7 +583,7 @@ await reactions</code></pre>
   <p><span data-note="transfer">Once you’ve checked every schedule your test allows, the question is what could happen in the real system that your test would never let you see.</span></p>
   <p class="pull">You can choose when a timer comes due. The next time you write a test, try choosing when it runs, too.</p>
   <div class="further"><b>Further reading</b> &nbsp; <a href="#queue">A · A cached clock read</a> &nbsp; <a href="#replay">B · Replay</a> &nbsp; <a href="#history">C · Memory</a> &nbsp; <a href="#digits">D · Precision</a> &nbsp; <a href="#evidence">E · The study</a></div>
-  <footer><span class="web-note">These exercises illustrate the published outcomes. See the <a href="../../guides/examples/README.md">current examples</a> and <a href="proofs.html#article">proofs</a>.<br></span>Adapted from <i>What a Virtual Clock Must Preserve</i>. Edition 80 RC2 · 16 December 2026 · <a href="https://orcid.org/0009-0002-9831-4800">Angel J Santiago, ORCID 0009-0002-9831-4800</a>. The author wrote apack-clock and reports no external funding or material support and no competing interests. AI assisted research, writing, illustrations, code and internal review. Independent human review and replication remain open.</footer>
+  <footer><span class="web-note">These exercises illustrate the published outcomes. See the <a href="https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md">current examples</a> and <a href="proofs.html#article">proofs</a>.<br></span>Adapted from <i>What a Virtual Clock Must Preserve</i>. Edition 80 RC2 · 16 December 2026 · <a href="https://orcid.org/0009-0002-9831-4800">Angel J Santiago, ORCID 0009-0002-9831-4800</a>. The author wrote apack-clock and reports no external funding or material support and no competing interests. AI assisted research, writing, illustrations, code and internal review. Independent human review and replication remain open.</footer>
 </section>
 
 <section id="queue" data-nav="The cached zero">

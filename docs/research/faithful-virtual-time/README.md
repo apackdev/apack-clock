@@ -11,8 +11,8 @@ Edition 80 RC2 · 16 December 2026 · Awaiting peer review
 | What must a simulator remember or foresee? | [Article and proofs](proofs.html#article) · [Paper PDF](what-a-virtual-clock-must-preserve.pdf) | [Live examples](../../guides/examples/README.md) |
 
 Download the HTML files to use them. Each opens directly in a browser with no server or external assets.
-Keep these files together for cross-links. The PDFs are the original reading copies. The HTML editions include
-navigation and exercises adapted for this selection.
+Keep the folder together for links between the readings. Links in the repository column assume a full checkout.
+The PDFs are the original reading copies. The HTML editions add navigation and exercises for this selection.
 
 ## Finding the proofs
 
@@ -24,8 +24,9 @@ The links below also work when this folder is open on disk in a Markdown reader.
 - [Replay game](proofs.html#tests), [preview costs](proofs.html#costs) and [four-press experiment](proofs.html#handlers) develop the pairwise and joint results.
 - [Challenge](proofs.html#evidence), [related work](proofs.html#literature) and [source notes](proofs.html#precedents) give the evidence and limits. The last section corresponds to `precedents.md` in the manuscript.
 
-Dotted underlines identify references to files outside this selection. Commands that refer to the archive require those
-files. For the essay's `timeout.mjs`, use the [maintained timeout example](../../guides/timeout-order.mjs).
+Dotted underlines mark references to omitted files. Each shell block marked **Private archive only** needs the
+original study files. For runnable examples, see the [JavaScript guide on GitHub](https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md).
+The guide [maps the essay’s `timeout.mjs` to the maintained client](https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md#following-the-essay).
 The [log-order example](../../guides/examples/log-order.mjs) illustrates the ordering rule with invented events.
 
 ## Citation and verification
