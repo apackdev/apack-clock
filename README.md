@@ -69,20 +69,30 @@ powerMonitor.on('resume', controller.resume)
 
 ## In a test
 
-For manual deterministic stepping (backoff, debounce, heartbeats, TTL, or wall-clock jumps), import `TestClock` from
-`@apackdev/clock/testing` (or `@apackdev/clock/deadline-clock/testing` when testing `until()`). It wraps the real
-`ClockController` via `ClockSources` rather than reimplementing a second clock, flushes microtasks after every step, and
-guards against runaway loops:
+Use the matching `TestClock` to step through timers on the same `ClockController` that runs in production.
+This test checks the boundary on either side of a 100 ms delay.
 
-```ts
+```js
+import assert from 'node:assert/strict'
 import { TestClock } from '@apackdev/clock/testing'
 
-const testClock = new TestClock({ wall: 1_000 })
-const done = run(testClock.clock)
-await testClock.advance(40)
-await done
-testClock.close()
+const testClock = new TestClock()
+try {
+  let fired = false
+  testClock.clock.after(100, () => { fired = true })
+  await testClock.advance(99)
+  assert.equal(fired, false)
+  await testClock.advance(1)
+  assert.equal(fired, true)
+} finally {
+  testClock.close()
+}
 ```
+
+The timer is due at 100 ms. Could the client still accept a result that becomes usable at 110 ms?
+[Run the same request three ways](https://github.com/spankyed/apack-clock/blob/master/docs/guides/testing-timeouts.md)
+to see when it retries. [The Race Your Test Never Ran](https://github.com/spankyed/apack-clock/blob/master/docs/research/faithful-virtual-time/the-race-your-test-never-ran.pdf)
+follows the same race through the browser event loop.
 
 For concurrency interleaving proofs under the common ideal-clock profile (`now`, `monotonic`, `after`, `sleep` with
 zero host jitter, single-callback-per-turn dispatch, and FIFO tie-breaking), `Clock` matches the shape that
@@ -99,8 +109,8 @@ expected is a compile error, so host controls cannot leak to consumers by mistak
 
 | | |
 |---|---|
-| `clock.after(ms, run)` | Runs `run` once when `ms` have passed, unless what it returns is called first |
-| `clock.sleep(ms, options?)` | Resolves when `ms` have passed; accepts `{ signal?: AbortSignal }` |
+| `clock.after(ms, run)` | Schedules one callback. It becomes eligible at its active-time deadline and may run later. Call the returned function to cancel it before delivery. |
+| `clock.sleep(ms, options?)` | Resolves when the clock services the active-time wait. Accepts `{ signal?: AbortSignal }` and rejects on abort or closure while waiting. |
 | `clock.monotonic()` | Monotonic time in milliseconds from an arbitrary origin, never decreasing, bounded above by raw `monotonic()`, and excluding suspended spans. Subtract two readings (`clock.monotonic() - start`) to measure elapsed durations on the same timeline as `after` / `sleep` |
 | `clock.now()` | The time of day in milliseconds since 1970, never earlier than what this clock last said. Note: `now()` is wall time (`Date.now()`), not monotonic time, so `now() + ms` is **not** when `after(ms)` fires; use `monotonic()` rather than subtracting `now()` readings to measure elapsed durations |
 
@@ -143,7 +153,7 @@ wall-clock deadlines (`clock.until(time, run)`):
 
 | | |
 |---|---|
-| `clock.until(time, run)` | Runs `run` once when `now()` reaches `time` (milliseconds since 1970), unless what it returns is called first. Held to wall time: moves when wall time jumps and is not held back by suspended spans |
+| `clock.until(time, run)` | Schedules one callback for an observed wall time at or beyond `time` (milliseconds since 1970). Wall time can advance during suspension. Delivery waits for active service. Call the returned function to cancel. |
 
 Deadline-clock contract summary (see [docs/temporal-contract.md](docs/temporal-contract.md) for the complete spec):
 - **Shared duration laws & ideal-driver parity:** On code using only `now`, `monotonic`, `after`, and `sleep`, `@apackdev/clock/deadline-clock` satisfies the same abstract duration eligibility, ordering, suspension, and lifecycle laws as `@apackdev/clock`, and matches it identically under ideal virtual driving (`TestClock`) and controlled-turn execution. Under arbitrary injected host timer deliveries, concrete timer plans may legitimately differ because `deadline-clock` retains an already-covering timer (`covered()`) whereas `@apackdev/clock` re-arms on a new heap head.
@@ -212,9 +222,9 @@ relies on these four contracts:
 - **`monotonic()` stays finite, never goes back, never exceeds raw `monotonic()`, and excludes suspended spans.** Measuring `clock.monotonic() - start` tracks the same active monotonic timeline as `after()` and `sleep()` across `suspend()`/`resume()` and `close()` (exact binary64 active time on the two `Number` profiles; nearest-even `Number` projection of the exact active coordinate on `exact-clock`).
 - **What `now()` says never goes back.** If `wall` moves backward or reads non-finite, `now()` keeps its last reading until `wall` passes it.
 - **At most one underlying timer**, for what is due first, and none once nothing waits, while suspended, or once closed.
-- **Any finite wait works.** Waits longer than `MAX_TIMER_MS` (2 147 483 647 ms, about 24.8 days) wake in steps and run when due. Negative finite waits are treated as `0`.
+- **Long waits use multiple timer calls.** For a representable deadline, the clock handles waits longer than `MAX_TIMER_MS` (2 147 483 647 ms, about 24.8 days) in steps. Negative finite waits are treated as `0`.
 - **Each callback gets a turn of its own**, and nothing runs inline: `after(0, run)` runs on a later turn. Of two waits due at the same authoritative deadline, the one asked first runs first (on the two `Number` profiles, waits whose `monotonic() + ms` sums round to the same stored `Number` tie by registration order).
-- **Woken late, everything due runs**, in order, one turn each, and what is not yet due keeps waiting.
+- **A late wake still follows the profile’s ordering rules.** A due callback can still be cancelled before it runs.
 - **What a callback throws is its own.** The error propagates to whatever woke the clock, and remaining waits still run.
 - **Zero runtime dependencies.** Runs in Node, Chromium, Firefox, WebKit, and dedicated Web Workers from one source.
 
@@ -225,7 +235,10 @@ relies on these four contracts:
 - **Randomized traces with checked sources:** [tests/model.spec.ts](https://github.com/spankyed/apack-clock/blob/master/tests/model.spec.ts) (plus the `deadline-clock` and `exact-clock` model suites) runs seeded traces while [tests/contracts.spec.ts](https://github.com/spankyed/apack-clock/blob/master/tests/contracts.spec.ts) checks all four source contracts on every call.
 - **Executable complexity & build checks:** [scripts/package-check.mjs](https://github.com/spankyed/apack-clock/blob/master/scripts/package-check.mjs) verifies byte-for-byte build reproducibility, emitted size ceilings, `<= 1` armed timer, zero bidirectional cross-queue churn, tombstone-free cancellation, and ordered bulk promotion on `resume()` across compiled variants.
 - **Source-bound mutation testing:** `npm run mutants` mutates `src/` with no blanket suppressions, preserves raw Stryker scores, and runs [scripts/mutation-gate.mjs](https://github.com/spankyed/apack-clock/blob/master/scripts/mutation-gate.mjs) against [mutation-equivalents.json](https://github.com/spankyed/apack-clock/blob/master/mutation-equivalents.json) to fail CI on any unknown survivor, ignored mutant, incomplete run, or source/ledger drift.
-- **Technical report & experiments:** [docs/technical-report/](https://github.com/spankyed/apack-clock/tree/master/docs/technical-report) holds the v3.5 report (*What a Virtual Clock Must Preserve*), its editable source, build entry point, evidence ledger, and executable study harnesses.
+- **Implementation studies** in [technical report v3.5](https://github.com/spankyed/apack-clock/tree/master/docs/technical-report) include maintained experiment runners.
+  The [v3.5 release](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) contains the original evidence and checksums.
+- **Virtual time** is the subject of [What a Virtual Clock Must Preserve](https://github.com/spankyed/apack-clock/tree/master/docs/research).
+  The paper asks which decisions a test can reproduce when the clock or the order of callbacks changes.
 
 ## What it does not do
 

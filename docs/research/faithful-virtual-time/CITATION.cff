@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the research manuscript and include the edition when referring to its results."
+title: "What a Virtual Clock Must Preserve: The Foundations of Faithful Virtual Time"
+version: "80-rc2"
+authors:
+  - family-names: Santiago
+    given-names: Angel J
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0002-9831-4800"
+preferred-citation:
+  type: report
+  title: "What a Virtual Clock Must Preserve: The Foundations of Faithful Virtual Time"
+  authors:
+    - family-names: Santiago
+      given-names: Angel J
+      affiliation: Independent Researcher
+      orcid: "https://orcid.org/0009-0002-9831-4800"
+  year: 2026
+  version: "80-rc2"

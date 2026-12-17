@@ -1,6 +1,6 @@
 // The package as a consumer gets it: packed, installed into a project of its own, imported by its name, typechecked
 // against TS 5.7 under both browser ES2023+DOM (`types: []`) and Node ES2023 (`apack-link`/`apack-state` shape) with
-// `skipLibCheck: false`, and the README's example run there. Removes what it made either way.
+// `skipLibCheck: false`, and the README examples run there. Removes what it made either way.
 //
 //   node scripts/package-smoke.mjs [tarball]   (without one, packs this checkout: `prepack` builds dist/ first)
 import { execFileSync } from 'node:child_process'
@@ -21,8 +21,16 @@ try {
   if (!fs.existsSync(tarball)) throw new Error(`No tarball at ${tarball}`)
   fs.writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }))
   run(['install', '--no-audit', '--no-fund', '--no-package-lock', tarball], consumer)
-  const contractDoc = path.join(consumer, 'node_modules', '@apackdev', 'clock', 'docs', 'temporal-contract.md')
+  const installed = path.join(consumer, 'node_modules', '@apackdev', 'clock')
+  const packedReadme = fs.readFileSync(path.join(installed, 'README.md'))
+  if (!packedReadme.equals(fs.readFileSync(path.join(root, 'README.md')))) {
+    throw new Error('Installed README.md differs from the checkout')
+  }
+  const contractDoc = path.join(installed, 'docs', 'temporal-contract.md')
   if (!fs.existsSync(contractDoc)) throw new Error('Packed tarball is missing docs/temporal-contract.md linked from README.md')
+  // npm can include a README next to an explicitly packaged file.
+  const extraDocs = fs.readdirSync(path.dirname(contractDoc)).filter(name => name !== 'temporal-contract.md')
+  if (extraDocs.length) throw new Error(`Unexpected files under docs/ in the package: ${extraDocs.join(', ')}`)
   fs.writeFileSync(path.join(consumer, 'entries.mjs'), `
 import * as clock from '@apackdev/clock'
 import * as testing from '@apackdev/clock/testing'
@@ -218,14 +226,18 @@ void EXACT_MAX_TIMER_MS
   }))
   execFileSync(process.execPath, [tsc57, '--noEmit', '-p', 'tsconfig.node.json'], { cwd: consumer, stdio: 'inherit' })
   // The README's first example, as it is written there, run with its types stripped: it logs what ran, in order.
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8').replace(/\r\n/g, '\n')
+  const readme = packedReadme.toString('utf8').replace(/\r\n/g, '\n')
   const example = /```ts\n([\s\S]*?)```/.exec(readme)?.[1]
   if (!example) throw new Error('The README has no ts example')
   fs.writeFileSync(path.join(consumer, 'example.mts'), example)
   const logged = execFileSync(process.execPath, ['example.mts'], { cwd: consumer, encoding: 'utf8' })
   const said = /```text\n([\s\S]*?)```/.exec(readme)?.[1]
   if (!said || logged.trim() !== said.trim()) throw new Error(`The README example logged ${logged}, and the README says ${said}`)
-  console.log('the entry loaded, TS 5.7 ES2023 browser and Node consumers typechecked, and the README example logged what the README says it does')
+  const testExample = /## In a test\n[^#]*?```js\n([\s\S]*?)```/.exec(readme)?.[1]
+  if (!testExample) throw new Error('Missing README timer boundary test')
+  fs.writeFileSync(path.join(consumer, 'timer-example.mjs'), testExample)
+  execFileSync(process.execPath, ['timer-example.mjs'], { cwd: consumer, stdio: 'inherit' })
+  console.log('the entry loaded, TS 5.7 ES2023 browser and Node consumers typechecked, and both README examples passed')
 } finally {
   fs.rmSync(consumer, { recursive: true, force: true })
 }

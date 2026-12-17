@@ -141,6 +141,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Run the timeout guide and deterministic examples
+        working-directory: docs/guides
+        shell: bash
+        run: |
+          node timeout-order.mjs
+          node --test examples/attempt.test.mjs examples/registration.test.mjs examples/autosave.mjs
+          node examples/log-order.mjs
+          node examples/slots.mjs
+          node examples/retry.mjs
+      - name: Check the research selection and its links
+        if: runner.os == 'Linux'
+        run: python3 -B scripts/check-research.py
       - run: npm run typecheck
       # The oldest TypeScript the package and its specs are held to
       - run: npm run typecheck:floor

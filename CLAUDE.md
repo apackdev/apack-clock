@@ -49,6 +49,10 @@ and this file holds internal design details, vocabulary, proof-domain bounds, an
   - Variant scoping uses `CLOCK_VARIANT=clock|deadline-clock|exact-clock|all` in `vitest.config.ts`,
     `stryker.config.mjs`, and `.github/workflows/ci.yml`.
 - `docs/temporal-contract.md` is the canonical contract; `docs/technical-report/` holds the flat v3.5 technical report, editable manuscript, build entry point, and maintained experiment runners; `docs/wont-do/` records intentionally declined optimizations, alternative contract policies, and revisit triggers.
+- `docs/guides/timeout-order.mjs` exercises the maintained Experiment C client. Keep live examples in `docs/guides/`.
+  `docs/research/README.md` introduces the separate study. The reading copies in `docs/research/faithful-virtual-time/`
+  are a curated selection. Keep the full archive, third-party sources, fixtures and captures out of this tree.
+  Verify provenance before replacing an edition, update its SHA256SUMS and run `python3 -B scripts/check-research.py`.
 - `scripts/` is what CI and a release run: build determinism, size ceilings, and deterministic complexity/resource
   checks (`package-check.mjs`), consumer runtime + TS 5.7 ES2023 typecheck smoke (`package-smoke.mjs`), `publint` +
   `attw` (`package-lint.mjs`), the check that no workflow publishes to npm (`workflows-check.mjs`), and the
@@ -142,3 +146,16 @@ npm run package:lint
 npm run package:smoke
 npm run workflows:check
 ```
+
+## Checking research before a push
+
+Run `python3 -B scripts/check-research.py` from the root with Python 3.9 or newer. It checks the entire
+`docs/research/` selection, both frozen PDF digests, the reading manifest and local links. Review the contents
+and distribution rights separately.
+
+For a full clone with no other hooks configured, use `git -c core.hooksPath=.githooks push origin HEAD` to check
+the research paths in **each outgoing commit** before sending it. This includes files added and then deleted.
+Git checks all reachable history when creating a new remote ref. Fetch an existing remote branch first if its
+tip is missing locally. The hook rejects unexpected paths and file types under `docs/research/`.
+If you already use hooks, pass the same ref updates to `.githooks/pre-push` from your existing hook and
+propagate its exit status. The one-command override would otherwise skip your hooks.
