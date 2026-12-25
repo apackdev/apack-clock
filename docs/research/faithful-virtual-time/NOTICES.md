@@ -12,7 +12,7 @@ uses the published timings and outcomes in place of embedded study records.
 It does not run either application's handlers.
 
 The [examples](../../guides/examples/README.md) accompany this checkout. The original clock study used
-[revision 47c1921](https://github.com/spankyed/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510).
+[revision 47c1921](https://github.com/apackdev/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510).
 The repository's [MIT](../../../LICENSE-MIT) and [Apache 2.0](../../../LICENSE-APACHE) license texts cover the clock software.
 This selection grants no additional rights to third-party materials.
 

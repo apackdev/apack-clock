@@ -18,11 +18,11 @@ The full suite below additionally needs Git checkouts of the clock and orderings
 
 A caller can pass any reason to `abort()`, including a `ClockClosedError`. The coordinator checks whether the rejected sleep returned that exact reason before inspecting the error name. When the clock closes first, a later abort in the same turn leaves the result `closed`.
 
-The [pre-fix coordinator at `47c1921`](https://github.com/spankyed/apack-clock/blob/47c192152f040a6dedfd7d94dd865e4c47903510/docs/technical-report/experiments/experiment-c/consumer.ts) classified a caller reason named `ClockClosedError` as closure. Use that revision to reproduce the original behavior.
+The [pre-fix coordinator at `47c1921`](https://github.com/apackdev/apack-clock/blob/47c192152f040a6dedfd7d94dd865e4c47903510/docs/technical-report/experiments/experiment-c/consumer.ts) classified a caller reason named `ClockClosedError` as closure. Use that revision to reproduce the original behavior.
 
 ## Distinction from separately supplied repository C evidence
 
-The frozen v3.5 report evidence in `evidence/current/C/` of the [`report-v3.5` archive](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) recorded **11 specification tests** at `@apackdev/orderings` `625ed74e77a7a8bb56bd87fdca8a1590a1be3f64` and `apack-clock` `82bd825ee63f9f72c7a0f692b3aab0563c77f481`. The added regressions run separately from the 112 explored schedules and leave the frozen archive unchanged. The earlier 8-test repository runner at `apack-orderings` `d7f987bf98c8fa626bfd4025f72585178e6c72d3` is preserved separately in `evidence/handoff/` and is not substituted for this suite.
+The frozen v3.5 report evidence in `evidence/current/C/` of the [`report-v3.5` archive](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) recorded **11 specification tests** at `@apackdev/orderings` `625ed74e77a7a8bb56bd87fdca8a1590a1be3f64` and `apack-clock` `82bd825ee63f9f72c7a0f692b3aab0563c77f481`. The added regressions run separately from the 112 explored schedules and leave the frozen archive unchanged. The earlier 8-test repository runner at `apack-orderings` `d7f987bf98c8fa626bfd4025f72585178e6c72d3` is preserved separately in `evidence/handoff/` and is not substituted for this suite.
 
 ## Running
 

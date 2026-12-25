@@ -8,7 +8,7 @@ All maintained experiment entry points write new outputs beneath [`experiments/r
 
 - **Runtime:** Node `>= 24.12.0` (native TypeScript stripping; recorded independent Linux runs used Node `v24.22.3` / V8 `13.6.233.17-node.63`; supplied macOS verification used Node `v24.16.0`), Python `>= 3.12` (standard library for oracles/wrappers).
 - **Report build:** Pandoc (with citeproc) and Tectonic or XeLaTeX; figure regeneration additionally requires Matplotlib and NumPy.
-- **Reference evidence archive:** Download and unpack [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/spankyed/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip) from release [`report-v3.5`](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) (`SHA-256: e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`) to `/absolute/report-v3.5-archive/apack-clock-report-v3.5`.
+- **Reference evidence archive:** Download and unpack [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip) from release [`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) (`SHA-256: e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`) to `/absolute/report-v3.5-archive/apack-clock-report-v3.5`.
 
 | Role | Commit / version |
 |---|---|
@@ -22,13 +22,13 @@ All maintained experiment entry points write new outputs beneath [`experiments/r
 Prepare clean detached checkouts (no tracked source edits are required by any study):
 
 ```sh
-git clone https://github.com/spankyed/apack-clock.git /absolute/clock-after
+git clone https://github.com/apackdev/apack-clock.git /absolute/clock-after
 git -C /absolute/clock-after checkout --detach 82bd825ee63f9f72c7a0f692b3aab0563c77f481
 git -C /absolute/clock-after worktree add --detach /absolute/clock-before 22c5e832e5eaf78f6ec083b1281fee13254db662
 git -C /absolute/clock-after worktree add --detach /absolute/clock-baseline eaf482aba9478f06b5d1dfe776031f4682aa3807
 npm --prefix /absolute/clock-after ci
 
-git clone https://github.com/spankyed/apack-orderings.git /absolute/orderings
+git clone https://github.com/apackdev/apack-orderings.git /absolute/orderings
 git -C /absolute/orderings checkout --detach 625ed74e77a7a8bb56bd87fdca8a1590a1be3f64
 ```
 
@@ -72,7 +72,7 @@ From the unpacked `apack-clock-report-v3.5/` directory of the reproducibility ar
 ```sh
 shasum -a 256 -c SHA256SUMS
 
-git -C /absolute/orderings fetch --no-tags https://github.com/spankyed/apack-orderings.git \
+git -C /absolute/orderings fetch --no-tags https://github.com/apackdev/apack-orderings.git \
   d7f987bf98c8fa626bfd4025f72585178e6c72d3
 
 python3 research/v3.5-audits/audit_handoff.py \

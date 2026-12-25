@@ -1,7 +1,7 @@
 # Try the races in JavaScript
 
 Start with the [timeout guide](../testing-timeouts.md). To try the examples, open a checkout of
-[apack-clock](https://github.com/spankyed/apack-clock) and run `cd docs/guides/examples` from its root.
+[apack-clock](https://github.com/apackdev/apack-clock) and run `cd docs/guides/examples` from its root.
 Run the commands below from that directory with Node 24.16.0. They need no package installation or network connection.
 
 | Run | What to look for |
@@ -33,5 +33,5 @@ That lets the example distinguish when the value became usable from when the cal
 
 The examples import this checkout’s sources directly. The timeout example uses the default clock and the
 [current coordinator](../../technical-report/experiments/experiment-c/consumer.ts), including the
-[abort handling fix](https://github.com/spankyed/apack-clock/pull/36). The [research](../../research/README.md)
-used [revision 47c1921](https://github.com/spankyed/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510).
+[abort handling fix](https://github.com/apackdev/apack-clock/pull/36). The [research](../../research/README.md)
+used [revision 47c1921](https://github.com/apackdev/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510).

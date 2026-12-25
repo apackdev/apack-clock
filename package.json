@@ -54,11 +54,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/spankyed/apack-clock.git"
+    "url": "git+https://github.com/apackdev/apack-clock.git"
   },
-  "homepage": "https://github.com/spankyed/apack-clock#readme",
+  "homepage": "https://github.com/apackdev/apack-clock#readme",
   "bugs": {
-    "url": "https://github.com/spankyed/apack-clock/issues"
+    "url": "https://github.com/apackdev/apack-clock/issues"
   },
   "engines": {
     "node": ">=24.12.0"

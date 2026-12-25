@@ -2,7 +2,7 @@
 
 **Status:** Rejected as the default for `deadline-clock` and `exact-clock`.
 **Adopted alternative:** Observe unresolved wall deadlines on an actual resumption.
-**Decision implemented in:** [PR #30](https://github.com/spankyed/apack-clock/pull/30), merged at [82bd825](https://github.com/spankyed/apack-clock/commit/82bd825ee63f9f72c7a0f692b3aab0563c77f481).
+**Decision implemented in:** [PR #30](https://github.com/apackdev/apack-clock/pull/30), merged at [82bd825](https://github.com/apackdev/apack-clock/commit/82bd825ee63f9f72c7a0f692b3aab0563c77f481).
 
 ## The alternative considered
 
@@ -22,7 +22,7 @@ Consider a pending `until(100)` deadline, an observed wall value of `0`, and a s
 | Raw wall time returns to `0` before servicing | The crossing has not been observed. | The deadline remains admitted under the retained-wall policy. |
 | Subsequent servicing observes the corrected wall value | The deadline remains unresolved in this history. | The deadline remains eligible; dispatch follows the normal ordering on a later turn. |
 
-Both policies defer callback execution. The difference is whether the service records the reaching observation before it disappears. Under the former policy, even a queued turn left behind by cancelled work could affect that outcome. The adopted checkpoint removes this dependency from resumption. The [regression tests](https://github.com/spankyed/apack-clock/blob/82bd825ee63f9f72c7a0f692b3aab0563c77f481/tests/deadline-clock/clock.spec.ts) cover both live and cancelled queued turns.
+Both policies defer callback execution. The difference is whether the service records the reaching observation before it disappears. Under the former policy, even a queued turn left behind by cancelled work could affect that outcome. The adopted checkpoint removes this dependency from resumption. The [regression tests](https://github.com/apackdev/apack-clock/blob/82bd825ee63f9f72c7a0f692b3aab0563c77f481/tests/deadline-clock/clock.spec.ts) cover both live and cancelled queued turns.
 
 We prefer a resumption contract that owners can rely on without knowing the scheduler's delivery state. This also gives conformance tests a direct obligation: check the observation and admission at resumption separately from subsequent dispatch.
 
@@ -35,7 +35,7 @@ For both deadline-capable profiles:
 - Without unresolved wall deadlines, the resumption checkpoint itself performs no wall read. Calling `resume()` on an already-running controller remains a no-op.
 - The checkpoint's sample is reused during ordinary reconciliation. Supported reentrant changes can require further observations; this is not a promise that the whole call always performs exactly one wall read.
 
-The [temporal contract](../temporal-contract.md) defines the full source, retained-wall, and lifecycle rules. [Registration and lifecycle tests](https://github.com/spankyed/apack-clock/blob/82bd825ee63f9f72c7a0f692b3aab0563c77f481/tests/support/registration-lifecycle.ts) cover the resumption checkpoint during a running callback and the read/no-read cases.
+The [temporal contract](../temporal-contract.md) defines the full source, retained-wall, and lifecycle rules. [Registration and lifecycle tests](https://github.com/apackdev/apack-clock/blob/82bd825ee63f9f72c7a0f692b3aab0563c77f481/tests/support/registration-lifecycle.ts) cover the resumption checkpoint during a running callback and the read/no-read cases.
 
 ## Costs and limits
 

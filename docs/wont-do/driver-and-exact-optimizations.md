@@ -2,7 +2,7 @@
 
 **Status:** Evaluated fast-path candidates declined; further caching, representation redesign, and batched promotion deferred.
 
-**Evidence:** Original decision dated 8 December 2026, with measurements at [eaf482a](https://github.com/spankyed/apack-clock/commit/eaf482aba9478f06b5d1dfe776031f4682aa3807). Contract and implementation review updated on 9 December 2026 against [8b1cd9a](https://github.com/spankyed/apack-clock/commit/8b1cd9afeca68251b04bd77aab4e233125f8d2ab). The historical measurements retain their original attribution.
+**Evidence:** Original decision dated 8 December 2026, with measurements at [eaf482a](https://github.com/apackdev/apack-clock/commit/eaf482aba9478f06b5d1dfe776031f4682aa3807). Contract and implementation review updated on 9 December 2026 against [8b1cd9a](https://github.com/apackdev/apack-clock/commit/8b1cd9afeca68251b04bd77aab4e233125f8d2ab). The historical measurements retain their original attribution.
 
 **Principle:** apack-clock prioritizes simplicity, explicit temporal contracts, and independently checked conformance. Additional complexity must demonstrate a useful benefit while preserving the specified behavior. Rejecting a particular prototype does not rule out a better implementation of the same contract.
 
@@ -23,7 +23,7 @@ The local proof applies to the zero-anchor case. Equality of arbitrary nonzero N
 
 ### Why the evaluated candidates were declined
 
-The [original decision record](https://github.com/spankyed/apack-clock/blob/25969fda725ba7ee453bddbb22397ae53073abd1/docs/wont-do/driver-and-exact-optimizations.md) reports exploratory prototype measurements on Node `v24.22.3` / V8 `13.6.233.17-node.63`, Linux x64. Each workload drained 1,024 distinct fractional waits; the reported statistic is the median of three fresh-process medians.
+The [original decision record](https://github.com/apackdev/apack-clock/blob/25969fda725ba7ee453bddbb22397ae53073abd1/docs/wont-do/driver-and-exact-optimizations.md) reports exploratory prototype measurements on Node `v24.22.3` / V8 `13.6.233.17-node.63`, Linux x64. Each workload drained 1,024 distinct fractional waits; the reported statistic is the median of three fresh-process medians.
 
 | Workload | Baseline (ms) | Candidate (ms) | Change (ms) |
 |---|---:|---:|---:|
@@ -44,7 +44,7 @@ A representative test workload should establish a useful benefit. A replacement 
 
 ### Existing implementation
 
-The exact profile already uses a bit-length calculation that avoids allocating a binary string, a cached exact embedding of retained wall time, and source snapshots reused during reconciliation. This decision concerns further optimization. See the reviewed [exact arithmetic helpers](https://github.com/spankyed/apack-clock/blob/8b1cd9afeca68251b04bd77aab4e233125f8d2ab/src/exact-clock/exact.ts) and [controller](https://github.com/spankyed/apack-clock/blob/8b1cd9afeca68251b04bd77aab4e233125f8d2ab/src/exact-clock/clock.ts).
+The exact profile already uses a bit-length calculation that avoids allocating a binary string, a cached exact embedding of retained wall time, and source snapshots reused during reconciliation. This decision concerns further optimization. See the reviewed [exact arithmetic helpers](https://github.com/apackdev/apack-clock/blob/8b1cd9afeca68251b04bd77aab4e233125f8d2ab/src/exact-clock/exact.ts) and [controller](https://github.com/apackdev/apack-clock/blob/8b1cd9afeca68251b04bd77aab4e233125f8d2ab/src/exact-clock/clock.ts).
 
 Experiment F identifies observation, conversion, and retention costs in its recorded workloads and environment. Those results motivate possible improvements; they do not establish a universal cost for exact semantics.
 

@@ -1,6 +1,6 @@
 # Experiment Evidence Ledger (Report v3.5)
 
-This ledger maps each study and claim in [`report.pdf`](report.pdf) / [`report.md`](report.md) to its exact source revision, executable entry point in [`experiments/`](experiments/README.md), and recorded artifact path inside the v3.5 reproducibility archive ([`report-v3.5`](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) — [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/spankyed/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), SHA-256 `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`). It does not sum tests, histories, certificates, or mutants into a single correctness percentage.
+This ledger maps each study and claim in [`report.pdf`](report.pdf) / [`report.md`](report.md) to its exact source revision, executable entry point in [`experiments/`](experiments/README.md), and recorded artifact path inside the v3.5 reproducibility archive ([`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) — [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), SHA-256 `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`). It does not sum tests, histories, certificates, or mutants into a single correctness percentage.
 
 ## Source attribution overview
 
@@ -107,9 +107,9 @@ Raw scores and acceptance-gate outcomes remain strictly separate; `13` surviving
 
 ---
 
-## Post-v3.5 archival maintenance verification ([PR #33](https://github.com/spankyed/apack-clock/pull/33))
+## Post-v3.5 archival maintenance verification ([PR #33](https://github.com/apackdev/apack-clock/pull/33))
 
-Following the final pre-archival audit of [PR #33](https://github.com/spankyed/apack-clock/pull/33), four targeted corrections were applied separately from the frozen v3.5 report (`manuscript.md`, `report.pdf`, historical experiment pins, and the published `report-v3.5` archive remain unchanged):
+Following the final pre-archival audit of [PR #33](https://github.com/apackdev/apack-clock/pull/33), four targeted corrections were applied separately from the frozen v3.5 report (`manuscript.md`, `report.pdf`, historical experiment pins, and the published `report-v3.5` archive remain unchanged):
 
 - **F1 (production `suspend()` reentrant-cancellation guard):** Guarded `disarm()` during `suspend()` across `src/clock.ts`, `src/deadline-clock/clock.ts`, and `src/exact-clock/clock.ts`, updated `mutation-equivalents.json` source hashes, and added shared lifecycle regressions in `tests/support/registration-lifecycle.ts` covering top-level `suspend() -> cancel() -> resume()` (plus `resume + after/close/suspend`), deadline-capable Option A admission/ticket ordering, post-cancel fresh reconciliation, and live replacement-timer delivery (`200 -> 0`, `50 -> 200`, `50 -> 50`), nested `from.timer() -> suspend(); resume()`, and throwing `cancel()` recovery.
   - This preserves the unconditional resumption observation rule while intentionally deferring replacement timer/turn reconciliation until external cancellation returns (permitting fresh post-cancellation source observations per `docs/temporal-contract.md` §3 and §8; custom reentrant cancel hooks therefore see updated registration sequencing rather than an identical source-call trace).
@@ -130,7 +130,7 @@ Local macOS arm64 / Node `v24.16.0` commands and results on the corrected PR #33
 
 ---
 
-## Post-v3.5 Study R admission-order supplement ([PR #35](https://github.com/spankyed/apack-clock/pull/35))
+## Post-v3.5 Study R admission-order supplement ([PR #35](https://github.com/apackdev/apack-clock/pull/35))
 
 The frozen v3.5 Study R (`48` executions, `24` pairs in `evidence/R/`) checks `resumeWallReads.length > 0` in its `checkpointCalibration` monitor and does not register a post-`resume()` competitor, so a hypothetical controller that reads and retains wall time during `resume()` while deferring deadline promotion until later servicing would pass the primary matrix. To close that test-scope gap without altering the frozen `report-v3.5` archive or manuscript:
 

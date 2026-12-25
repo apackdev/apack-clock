@@ -12,7 +12,7 @@ The later paper [*What a Virtual Clock Must Preserve*](../research/README.md) sh
 Its subtitle is *The foundations of faithful virtual time*. It asks which decisions survive a change of clock or schedule.
 [The Race Your Test Never Ran](../research/faithful-virtual-time/the-race-your-test-never-ran.pdf) introduces that question for JavaScript developers.
 
-The [v3.5 release](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) preserves the published study files.
+The [v3.5 release](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) preserves the published study files.
 The experiments here also include later work. In particular, [Experiment C](experiments/experiment-c/README.md) now distinguishes
 caller aborts from clock closure. Use the pinned versions below to reproduce historical results.
 
@@ -33,7 +33,7 @@ caller aborts from clock closure. Use the pinned versions below to reproduce his
 
 The complete 424-file v3.5 research package — including all 298 raw evidence files, 39 independent audit/research records, 25 retained v2 baseline files, historical diagnostic scripts, upstream source notices, and full `SHA256SUMS` — is identified by:
 
-- **Release:** [`report-v3.5`](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) ([`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/spankyed/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), `4,635,774` bytes; [`SHA256SUMS`](https://github.com/spankyed/apack-clock/releases/download/report-v3.5/SHA256SUMS))
+- **Release:** [`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) ([`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), `4,635,774` bytes; [`SHA256SUMS`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/SHA256SUMS))
 - **Archive SHA-256:** `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`
 
 ## Primary source revisions
