@@ -25,8 +25,8 @@ The links below also work when this folder is open on disk in a Markdown reader.
 - [Challenge](proofs.html#evidence), [related work](proofs.html#literature) and [source notes](proofs.html#precedents) give the evidence and limits. The last section corresponds to `precedents.md` in the manuscript.
 
 Dotted underlines mark references to omitted files. Each shell block marked **Private archive only** needs the
-original study files. For runnable examples, see the [JavaScript guide on GitHub](https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md).
-The guide [maps the essay’s `timeout.mjs` to the maintained client](https://github.com/spankyed/apack-clock/blob/master/docs/guides/examples/README.md#following-the-essay).
+original study files. For runnable examples, see the [JavaScript guide on GitHub](https://github.com/apackdev/apack-clock/blob/master/docs/guides/examples/README.md).
+The guide [maps the essay’s `timeout.mjs` to the maintained client](https://github.com/apackdev/apack-clock/blob/master/docs/guides/examples/README.md#following-the-essay).
 The [log-order example](../../guides/examples/log-order.mjs) illustrates the ordering rule with invented events.
 
 ## Citation and verification

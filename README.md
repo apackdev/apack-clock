@@ -90,14 +90,14 @@ try {
 ```
 
 The timer is due at 100 ms. Could the client still accept a result that becomes usable at 110 ms?
-[Run the same request three ways](https://github.com/spankyed/apack-clock/blob/master/docs/guides/testing-timeouts.md)
-to see when it retries. [The Race Your Test Never Ran](https://github.com/spankyed/apack-clock/blob/master/docs/research/faithful-virtual-time/the-race-your-test-never-ran.pdf)
+[Run the same request three ways](https://github.com/apackdev/apack-clock/blob/master/docs/guides/testing-timeouts.md)
+to see when it retries. [The Race Your Test Never Ran](https://github.com/apackdev/apack-clock/blob/master/docs/research/faithful-virtual-time/the-race-your-test-never-ran.pdf)
 follows the same race through the browser event loop.
 
 For concurrency interleaving proofs under the common ideal-clock profile (`now`, `monotonic`, `after`, `sleep` with
 zero host jitter, single-callback-per-turn dispatch, and FIFO tie-breaking), `Clock` matches the shape that
-[`@apackdev/link`](https://github.com/spankyed/apack-link) accepts (`after`) and that
-[`@apackdev/orderings`](https://github.com/spankyed/apack-orderings) provides on a schedule, so code written against
+[`@apackdev/link`](https://github.com/apackdev/apack-link) accepts (`after`) and that
+[`@apackdev/orderings`](https://github.com/apackdev/apack-orderings) provides on a schedule, so code written against
 `Clock` runs unchanged under deterministic schedules (`await run(schedule.clock)`).
 
 ## API (`@apackdev/clock` & `@apackdev/clock/testing`)
@@ -230,14 +230,14 @@ relies on these four contracts:
 
 ## How it is checked
 
-- **Cross-runtime specs:** unit, testing driver, conformance, failure stopping-state matrix, independent numerical boundary oracle, rational-certified multi-suspend/continuation/competing-candidate numerical corpus ([tests/support/numerical-corpus.ts](https://github.com/spankyed/apack-clock/blob/master/tests/support/numerical-corpus.ts)), pinned `@apackdev/orderings` fixture, cross-variant differential parity ([tests/deadline-clock/differential.spec.ts](https://github.com/spankyed/apack-clock/blob/master/tests/deadline-clock/differential.spec.ts)), and dedicated Web Worker specs run across all three variants (`tests/`, `tests/deadline-clock/`, `tests/exact-clock/`) in Node on Linux, macOS, and Windows, and in Chromium, Firefox, and WebKit.
-- **Bounded exhaustive exploration:** [tests/proof.spec.ts](https://github.com/spankyed/apack-clock/blob/master/tests/proof.spec.ts) (and its `deadline-clock` and `exact-clock` counterparts) drives `ClockController` directly through every reachable state within finite bounds — up to 3 waits across scheduling, cancelling, suspend/resume, early/late/stale wakeups, and close, and up to 2 waits across multi-step waits and re-entrant callbacks — checking safety at every state and verifying that every non-closed state drains to completion.
-- **Randomized traces with checked sources:** [tests/model.spec.ts](https://github.com/spankyed/apack-clock/blob/master/tests/model.spec.ts) (plus the `deadline-clock` and `exact-clock` model suites) runs seeded traces while [tests/contracts.spec.ts](https://github.com/spankyed/apack-clock/blob/master/tests/contracts.spec.ts) checks all four source contracts on every call.
-- **Executable complexity & build checks:** [scripts/package-check.mjs](https://github.com/spankyed/apack-clock/blob/master/scripts/package-check.mjs) verifies byte-for-byte build reproducibility, emitted size ceilings, `<= 1` armed timer, zero bidirectional cross-queue churn, tombstone-free cancellation, and ordered bulk promotion on `resume()` across compiled variants.
-- **Source-bound mutation testing:** `npm run mutants` mutates `src/` with no blanket suppressions, preserves raw Stryker scores, and runs [scripts/mutation-gate.mjs](https://github.com/spankyed/apack-clock/blob/master/scripts/mutation-gate.mjs) against [mutation-equivalents.json](https://github.com/spankyed/apack-clock/blob/master/mutation-equivalents.json) to fail CI on any unknown survivor, ignored mutant, incomplete run, or source/ledger drift.
-- **Implementation studies** in [technical report v3.5](https://github.com/spankyed/apack-clock/tree/master/docs/technical-report) include maintained experiment runners.
-  The [v3.5 release](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) contains the original evidence and checksums.
-- **Virtual time** is the subject of [What a Virtual Clock Must Preserve](https://github.com/spankyed/apack-clock/tree/master/docs/research).
+- **Cross-runtime specs:** unit, testing driver, conformance, failure stopping-state matrix, independent numerical boundary oracle, rational-certified multi-suspend/continuation/competing-candidate numerical corpus ([tests/support/numerical-corpus.ts](https://github.com/apackdev/apack-clock/blob/master/tests/support/numerical-corpus.ts)), pinned `@apackdev/orderings` fixture, cross-variant differential parity ([tests/deadline-clock/differential.spec.ts](https://github.com/apackdev/apack-clock/blob/master/tests/deadline-clock/differential.spec.ts)), and dedicated Web Worker specs run across all three variants (`tests/`, `tests/deadline-clock/`, `tests/exact-clock/`) in Node on Linux, macOS, and Windows, and in Chromium, Firefox, and WebKit.
+- **Bounded exhaustive exploration:** [tests/proof.spec.ts](https://github.com/apackdev/apack-clock/blob/master/tests/proof.spec.ts) (and its `deadline-clock` and `exact-clock` counterparts) drives `ClockController` directly through every reachable state within finite bounds — up to 3 waits across scheduling, cancelling, suspend/resume, early/late/stale wakeups, and close, and up to 2 waits across multi-step waits and re-entrant callbacks — checking safety at every state and verifying that every non-closed state drains to completion.
+- **Randomized traces with checked sources:** [tests/model.spec.ts](https://github.com/apackdev/apack-clock/blob/master/tests/model.spec.ts) (plus the `deadline-clock` and `exact-clock` model suites) runs seeded traces while [tests/contracts.spec.ts](https://github.com/apackdev/apack-clock/blob/master/tests/contracts.spec.ts) checks all four source contracts on every call.
+- **Executable complexity & build checks:** [scripts/package-check.mjs](https://github.com/apackdev/apack-clock/blob/master/scripts/package-check.mjs) verifies byte-for-byte build reproducibility, emitted size ceilings, `<= 1` armed timer, zero bidirectional cross-queue churn, tombstone-free cancellation, and ordered bulk promotion on `resume()` across compiled variants.
+- **Source-bound mutation testing:** `npm run mutants` mutates `src/` with no blanket suppressions, preserves raw Stryker scores, and runs [scripts/mutation-gate.mjs](https://github.com/apackdev/apack-clock/blob/master/scripts/mutation-gate.mjs) against [mutation-equivalents.json](https://github.com/apackdev/apack-clock/blob/master/mutation-equivalents.json) to fail CI on any unknown survivor, ignored mutant, incomplete run, or source/ledger drift.
+- **Implementation studies** in [technical report v3.5](https://github.com/apackdev/apack-clock/tree/master/docs/technical-report) include maintained experiment runners.
+  The [v3.5 release](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) contains the original evidence and checksums.
+- **Virtual time** is the subject of [What a Virtual Clock Must Preserve](https://github.com/apackdev/apack-clock/tree/master/docs/research).
   The paper asks which decisions a test can reproduce when the clock or the order of callbacks changes.
 
 ## What it does not do

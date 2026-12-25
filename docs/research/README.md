@@ -57,8 +57,8 @@ could have exposed the gap between pairwise and joint replay.
 ## Which version should I use?
 
 - For **package guarantees**, use the [temporal contract](../temporal-contract.md). The [request coordinator](../technical-report/experiments/experiment-c/README.md) is an example client.
-- For the **paper's case study**, the clock and coordinator were pinned to [`47c1921`](https://github.com/spankyed/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510). [PR #36](https://github.com/spankyed/apack-clock/pull/36) later fixed a case where the coordinator reported a caller abort as clock closure. The runnable guide uses the maintained code.
-- For **implementation and conformance studies**, use [technical report v3.5](../technical-report/README.md), subtitled *Contracts and Conformance for JavaScript Time Services*. It shares the paper’s main title. The [v3.5 release](https://github.com/spankyed/apack-clock/releases/tag/report-v3.5) contains its original evidence.
+- For the **paper's case study**, the clock and coordinator were pinned to [`47c1921`](https://github.com/apackdev/apack-clock/tree/47c192152f040a6dedfd7d94dd865e4c47903510). [PR #36](https://github.com/apackdev/apack-clock/pull/36) later fixed a case where the coordinator reported a caller abort as clock closure. The runnable guide uses the maintained code.
+- For **implementation and conformance studies**, use [technical report v3.5](../technical-report/README.md), subtitled *Contracts and Conformance for JavaScript Time Services*. It shares the paper’s main title. The [v3.5 release](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) contains its original evidence.
 
 This selection includes reading copies and teaching examples. The full research archive remains private.
 [Sources, adaptations and disclosures](faithful-virtual-time/NOTICES.md)

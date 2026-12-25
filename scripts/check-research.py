@@ -137,7 +137,7 @@ def check_links():
     for path, (links, _) in pages.items():
         for link in links:
             url = urlsplit(link)
-            master = re.fullmatch(r"/spankyed/apack-clock/(?:blob|tree)/master/(.+)", url.path)
+            master = re.fullmatch(r"/apackdev/apack-clock/(?:blob|tree)/master/(.+)", url.path)
             if url.netloc == "github.com" and master:
                 target = ROOT / unquote(master[1])
             elif url.scheme == "https":
