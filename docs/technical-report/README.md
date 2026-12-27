@@ -2,7 +2,7 @@
 
 **Contracts and Conformance for JavaScript Time Services**  
 Angel J Santiago  
-Research draft v3.5 · 9 December 2026 · Not peer reviewed
+Research draft · 9 December 2026 · Not peer reviewed
 
 ## Which study do you need?
 
@@ -12,7 +12,7 @@ The later paper [*What a Virtual Clock Must Preserve*](../research/README.md) sh
 Its subtitle is *The foundations of faithful virtual time*. It asks which decisions survive a change of clock or schedule.
 [The Race Your Test Never Ran](../research/faithful-virtual-time/the-race-your-test-never-ran.pdf) introduces that question for JavaScript developers.
 
-The [v3.5 release](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) preserves the published study files.
+The [release](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) preserves the published study files.
 The experiments here also include later work. In particular, [Experiment C](experiments/experiment-c/README.md) now distinguishes
 caller aborts from clock closure. Use the pinned versions below to reproduce historical results.
 
@@ -31,7 +31,7 @@ caller aborts from clock closure. Use the pinned versions below to reproduce his
 
 ## Reproducibility archive
 
-The complete 424-file v3.5 research package — including all 298 raw evidence files, 39 independent audit/research records, 25 retained v2 baseline files, historical diagnostic scripts, upstream source notices, and full `SHA256SUMS` — is identified by:
+The complete 424-file research package — including all 298 raw evidence files, 39 independent audit/research records, 25 retained files of the earlier baseline, historical diagnostic scripts, upstream source notices, and full `SHA256SUMS` — is identified by:
 
 - **Release:** [`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) ([`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), `4,635,774` bytes; [`SHA256SUMS`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/SHA256SUMS))
 - **Archive SHA-256:** `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`
@@ -40,7 +40,7 @@ The complete 424-file v3.5 research package — including all 298 raw evidence f
 
 | Role | Revision |
 |---|---|
-| Reviewed `apack-clock` revision (v3.5) | `82bd825ee63f9f72c7a0f692b3aab0563c77f481` |
+| Reviewed `apack-clock` revision | `82bd825ee63f9f72c7a0f692b3aab0563c77f481` |
 | Earlier resumption policy (Study R baseline) | `22c5e832e5eaf78f6ec083b1281fee13254db662` |
 | Retained A–F baseline (`apack-clock`) | `eaf482aba9478f06b5d1dfe776031f4682aa3807` |
 | Canonical C / E `apack-orderings` pin | `625ed74e77a7a8bb56bd87fdca8a1590a1be3f64` |

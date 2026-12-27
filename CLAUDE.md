@@ -48,7 +48,7 @@ and this file holds internal design details, vocabulary, proof-domain bounds, an
     worker suites (`exact.spec.ts`, `exact-contract.spec.ts`, etc.).
   - Variant scoping uses `CLOCK_VARIANT=clock|deadline-clock|exact-clock|all` in `vitest.config.ts`,
     `stryker.config.mjs`, and `.github/workflows/ci.yml`.
-- `docs/temporal-contract.md` is the canonical contract; `docs/technical-report/` holds the flat v3.5 technical report, editable manuscript, build entry point, and maintained experiment runners; `docs/wont-do/` records intentionally declined optimizations, alternative contract policies, and revisit triggers.
+- `docs/temporal-contract.md` is the canonical contract; `docs/technical-report/` holds the technical report of 9 December 2026, editable manuscript, build entry point, and maintained experiment runners; `docs/wont-do/` records intentionally declined optimizations, alternative contract policies, and revisit triggers.
 - `docs/guides/timeout-order.mjs` exercises the maintained Experiment C client. Keep live examples in `docs/guides/`.
   `docs/research/README.md` introduces the separate study. The reading copies in `docs/research/faithful-virtual-time/`
   are a curated selection. Keep the full archive, third-party sources, fixtures and captures out of this tree.
@@ -58,6 +58,12 @@ and this file holds internal design details, vocabulary, proof-domain bounds, an
   `attw` (`package-lint.mjs`), the check that no workflow publishes to npm (`workflows-check.mjs`), and the
   transformation-specific mutation acceptance gate (`mutation-gate.mjs` + `mutation-gate.test.mjs`, validating the raw
   Stryker JSON report against `mutation-equivalents.json`).
+
+## Versions
+
+The package's version is the only one. What is written to a file or passed between copies stays at 1 until a release has
+users, and nothing is named for a generation: a report is called by its date. The published archive of the report of
+9 December 2026 keeps its name, `report-v3.5`, and so do the paths in it.
 
 ## Internals to preserve
 

@@ -1,10 +1,10 @@
-# Experiment Evidence Ledger (Report v3.5)
+# Experiment Evidence Ledger
 
-This ledger maps each study and claim in [`report.pdf`](report.pdf) / [`report.md`](report.md) to its exact source revision, executable entry point in [`experiments/`](experiments/README.md), and recorded artifact path inside the v3.5 reproducibility archive ([`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) — [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), SHA-256 `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`). It does not sum tests, histories, certificates, or mutants into a single correctness percentage.
+This ledger maps each study and claim in [`report.pdf`](report.pdf) / [`report.md`](report.md) to its exact source revision, executable entry point in [`experiments/`](experiments/README.md), and recorded artifact path inside the reproducibility archive ([`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) — [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), SHA-256 `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`). It does not sum tests, histories, certificates, or mutants into a single correctness percentage.
 
 ## Source attribution overview
 
-| Studies | Clock source revision | Other pinned sources | Recorded archive location (`v3.5` archive) |
+| Studies | Clock source revision | Other pinned sources | Recorded archive location (in the archive) |
 |---|---|---|---|
 | Refreshed A1/A2, canonical C, D1, S; selected conformance | `82bd825ee63f9f72c7a0f692b3aab0563c77f481` | `apack-orderings` `625ed74e77a7a8bb56bd87fdca8a1590a1be3f64` (C) | `evidence/current/` |
 | Paired resumption study R | `22c5e832e5eaf78f6ec083b1281fee13254db662` and `82bd825ee63f9f72c7a0f692b3aab0563c77f481` | — | `evidence/R/` |
@@ -60,7 +60,7 @@ Independent research runs used Linux x64, Node v24.22.3 / V8 `13.6.233.17-node.6
 - **Question:** How does synchronous public-operation latency scale with pending count `n` and newly reached count `k`?
 - **Method:** Predeclared 132-point matrix (3 fresh processes × 5 measured repetitions after warmup = `1,980` invocations) at `eaf482a`, with setup outside the timed interval and illustrative `1 ms` and `16.7 ms` budgets fixed before collection.
 - **Result:** At `n = 32,768`, `k = 32,767`, median-of-process-median `now()` is `7.305 ms` (deadline) and `21.829 ms` (exact); all `90` saturated exact-profile samples across 6 operation paths exceed `16.7 ms` (`18.094–25.511 ms`). At `k = 16`, `now()` medians are `0.036 ms` and `0.126 ms`.
-- **Scope limit:** Workload- and engine-specific measurements at `eaf482a`; no new timings are claimed for the v3.5 queued-turn or running-callback resumption paths.
+- **Scope limit:** Workload- and engine-specific measurements at `eaf482a`; no new timings are claimed for the queued-turn or running-callback resumption paths.
 - **Runners & archive:** [`experiments/scripts/d-backlog.mjs`](experiments/scripts/d-backlog.mjs), [`experiments/scripts/df-run-benchmarks.py`](experiments/scripts/df-run-benchmarks.py), [`experiments/scripts/df-analyze.py`](experiments/scripts/df-analyze.py); archive `evidence/D/backlog-*.json`.
 
 ## E — Transfer to Sinon (retained baseline)
@@ -85,7 +85,7 @@ Independent research runs used Linux x64, Node v24.22.3 / V8 `13.6.233.17-node.6
 - **Method:** 4 servicing states × 3 wall histories × 2 deadline-capable profiles × 2 revisions differing only in production `resume()` (`22c5e83` vs `82bd825`) = **24 pairs, 48 executions**, with passive source loggers and post-outcome wall probes.
 - **Result:** All 48 executions satisfy their respective declared contracts. `18/24` pairs differ in source-read traces and `6/24` differ in deadline admission (transient wall crossings in live-turn, cancelled-turn, and running-callback states in both profiles); `12/24` differ in reads without changing finite outcomes. Independent rerun reproduces results byte-for-byte; separate audit validates `1,854` recorded events.
 - **Scope limit:** Controlled small-integer passive-source traces; does not claim universal preference for immediate observation, real-OS jitter behavior, or browser performance.
-- **Runners & archive:** [`experiments/scripts/r-resumption-observations.mjs`](experiments/scripts/r-resumption-observations.mjs); archive `evidence/R/` and `research/v3.5-audits/resumption-study-audit.json` *(primary `results.json` / `summary.json` remain byte-identical to `evidence/R/`; see the post-v3.5 admission-order supplement below)*.
+- **Runners & archive:** [`experiments/scripts/r-resumption-observations.mjs`](experiments/scripts/r-resumption-observations.mjs); archive `evidence/R/` and `research/v3.5-audits/resumption-study-audit.json` *(primary `results.json` / `summary.json` remain byte-identical to `evidence/R/`; see the later admission-order supplement below)*.
 
 ## S and maintained numerical conformance
 
@@ -107,9 +107,9 @@ Raw scores and acceptance-gate outcomes remain strictly separate; `13` surviving
 
 ---
 
-## Post-v3.5 archival maintenance verification ([PR #33](https://github.com/apackdev/apack-clock/pull/33))
+## Archival maintenance verification after the report ([PR #33](https://github.com/apackdev/apack-clock/pull/33))
 
-Following the final pre-archival audit of [PR #33](https://github.com/apackdev/apack-clock/pull/33), four targeted corrections were applied separately from the frozen v3.5 report (`manuscript.md`, `report.pdf`, historical experiment pins, and the published `report-v3.5` archive remain unchanged):
+Following the final pre-archival audit of [PR #33](https://github.com/apackdev/apack-clock/pull/33), four targeted corrections were applied separately from the frozen report (`manuscript.md`, `report.pdf`, historical experiment pins, and the published `report-v3.5` archive remain unchanged):
 
 - **F1 (production `suspend()` reentrant-cancellation guard):** Guarded `disarm()` during `suspend()` across `src/clock.ts`, `src/deadline-clock/clock.ts`, and `src/exact-clock/clock.ts`, updated `mutation-equivalents.json` source hashes, and added shared lifecycle regressions in `tests/support/registration-lifecycle.ts` covering top-level `suspend() -> cancel() -> resume()` (plus `resume + after/close/suspend`), deadline-capable Option A admission/ticket ordering, post-cancel fresh reconciliation, and live replacement-timer delivery (`200 -> 0`, `50 -> 200`, `50 -> 50`), nested `from.timer() -> suspend(); resume()`, and throwing `cancel()` recovery.
   - This preserves the unconditional resumption observation rule while intentionally deferring replacement timer/turn reconciliation until external cancellation returns (permitting fresh post-cancellation source observations per `docs/temporal-contract.md` §3 and §8; custom reentrant cancel hooks therefore see updated registration sequencing rather than an identical source-call trace).
@@ -130,9 +130,9 @@ Local macOS arm64 / Node `v24.16.0` commands and results on the corrected PR #33
 
 ---
 
-## Post-v3.5 Study R admission-order supplement ([PR #35](https://github.com/apackdev/apack-clock/pull/35))
+## Later admission-order supplement to Study R ([PR #35](https://github.com/apackdev/apack-clock/pull/35))
 
-The frozen v3.5 Study R (`48` executions, `24` pairs in `evidence/R/`) checks `resumeWallReads.length > 0` in its `checkpointCalibration` monitor and does not register a post-`resume()` competitor, so a hypothetical controller that reads and retains wall time during `resume()` while deferring deadline promotion until later servicing would pass the primary matrix. To close that test-scope gap without altering the frozen `report-v3.5` archive or manuscript:
+The report's Study R (`48` executions, `24` pairs in `evidence/R/`) checks `resumeWallReads.length > 0` in its `checkpointCalibration` monitor and does not register a post-`resume()` competitor, so a hypothetical controller that reads and retains wall time during `resume()` while deferring deadline promotion until later servicing would pass the primary matrix. To close that test-scope gap without altering the frozen `report-v3.5` archive or manuscript:
 
 - [`experiments/scripts/r-resumption-observations.mjs`](experiments/scripts/r-resumption-observations.mjs) preserves the primary 48-execution `results.json` and `summary.json` byte-for-byte identical to `evidence/R/` (`SHA-256` `f8ecd71793a88f090984847121c3d86dd53e5a844a270dd3fde0ba7da16ce823` and `71e37b9195973ce05b0901cb40bc5d602071af3b39a9605fea0b759639548880`) and additionally writes `admission-order-results.json` and `admission-order-summary.json` (all four output hashes recorded in `manifest.json`).
 - **Companion matrix (`22c5e83` vs `82bd825`):** `2` deadline-capable profiles × `4` servicing states × `4` wall histories (`below-target`, `persistent-crossing`, `transient-crossing`, and `post-return-crossing` negative control) × `2` policies = **`32` pairs / `64` executions**, registering `after(0, 'post-wait')` immediately after `resume()` returns (after the `wall-after-resume` transition).
