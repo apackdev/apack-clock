@@ -1,6 +1,6 @@
-# Reproducing Report v3.5
+# Reproducing the Report
 
-This guide routes to every study reported in [`report.pdf`](report.pdf) / [`report.md`](report.md): current functional refreshes and Study R at `82bd825`, audits of the v3.5 reproducibility archive, retained historical A–F and v2 baseline studies at `eaf482a`, and the single-source report build.
+This guide routes to every study reported in [`report.pdf`](report.pdf) / [`report.md`](report.md): current functional refreshes and Study R at `82bd825`, audits of the reproducibility archive, retained historical A–F and earlier baseline studies at `eaf482a`, and the single-source report build.
 
 All maintained experiment entry points write new outputs beneath [`experiments/results/`](experiments/README.md) (gitignored) or an explicit `--out` path so committed files and unpacked reference evidence are never overwritten.
 
@@ -12,7 +12,7 @@ All maintained experiment entry points write new outputs beneath [`experiments/r
 
 | Role | Commit / version |
 |---|---|
-| Current reviewed `apack-clock` (v3.5) | `82bd825ee63f9f72c7a0f692b3aab0563c77f481` |
+| Current reviewed `apack-clock` | `82bd825ee63f9f72c7a0f692b3aab0563c77f481` |
 | Earlier resumption policy (Study R baseline) | `22c5e832e5eaf78f6ec083b1281fee13254db662` |
 | Retained A–F `apack-clock` baseline | `eaf482aba9478f06b5d1dfe776031f4682aa3807` |
 | Canonical C / E `apack-orderings` | `625ed74e77a7a8bb56bd87fdca8a1590a1be3f64` |
@@ -32,7 +32,7 @@ git clone https://github.com/apackdev/apack-orderings.git /absolute/orderings
 git -C /absolute/orderings checkout --detach 625ed74e77a7a8bb56bd87fdca8a1590a1be3f64
 ```
 
-## 2. Current v3.5 functional refresh (A1/A2, canonical C, D1, conformance, S)
+## 2. Current functional refresh (A1/A2, canonical C, D1, conformance, S)
 
 ```sh
 python3 docs/technical-report/experiments/scripts/refresh-v35.py \
@@ -63,9 +63,9 @@ node docs/technical-report/experiments/scripts/r-resumption-observations.mjs \
   docs/technical-report/experiments/results/R
 ```
 
-Runs the frozen v3.5 primary matrix (24 paired cases: 4 servicing states × 3 wall histories × 2 deadline-capable profiles × 2 policies = 48 executions) writing `results.json` and `summary.json` byte-for-byte identical to `evidence/R/`, plus the post-v3.5 companion admission-order supplement (32 paired cases / 64 executions adding `post-return-crossing` and an immediate post-`resume()` `after(0, 'post-wait')` competitor to test both wall observation and pre-return FIFO deadline admission) writing `admission-order-results.json` and `admission-order-summary.json`. All four output checksums are recorded in `manifest.json`.
+Runs the frozen primary matrix (24 paired cases: 4 servicing states × 3 wall histories × 2 deadline-capable profiles × 2 policies = 48 executions) writing `results.json` and `summary.json` byte-for-byte identical to `evidence/R/`, plus the later companion admission-order supplement (32 paired cases / 64 executions adding `post-return-crossing` and an immediate post-`resume()` `after(0, 'post-wait')` competitor to test both wall observation and pre-return FIFO deadline admission) writing `admission-order-results.json` and `admission-order-summary.json`. All four output checksums are recorded in `manifest.json`.
 
-## 4. Auditing the v3.5 reproducibility archive
+## 4. Auditing the reproducibility archive
 
 From the unpacked `apack-clock-report-v3.5/` directory of the reproducibility archive:
 
@@ -90,7 +90,7 @@ python3 research/v3.5-audits/audit_resumption.py \
 
 ## 5. Retained historical baseline studies (`eaf482a`, `625ed74`, Sinon `15.5.0`)
 
-Historical measurements retained by v3.5 are first-class evidence attributed to their original baseline (`eaf482a`). Always direct reruns to fresh directories under `docs/technical-report/experiments/results/`:
+Historical measurements retained by the report are first-class evidence attributed to their original baseline (`eaf482a`). Always direct reruns to fresh directories under `docs/technical-report/experiments/results/`:
 
 ### Studies A and B (numerical boundaries, grouping, interruption)
 
@@ -152,7 +152,7 @@ python3 docs/technical-report/experiments/scripts/df-analyze.py \
   docs/technical-report/experiments/results/df
 ```
 
-To recompute summary tables from the archived D2/F process files without mutating the unpacked archive, pass `--out` to `df-analyze.py` (for example `--out docs/technical-report/experiments/results/df/d-f-results.md`). Historical v2 numerical corpora (`baseline-v2/`) and earlier intermediate mutation/suppression audit scripts remain preserved in the unpacked `report-v3.5` archive with their own `REPRODUCING-ARCHIVED.md`.
+To recompute summary tables from the archived D2/F process files without mutating the unpacked archive, pass `--out` to `df-analyze.py` (for example `--out docs/technical-report/experiments/results/df/d-f-results.md`). Earlier numerical corpora (`baseline-v2/`) and earlier intermediate mutation/suppression audit scripts remain preserved in the unpacked `report-v3.5` archive with their own `REPRODUCING-ARCHIVED.md`.
 
 ## 6. Building the report from `manuscript.md`
 

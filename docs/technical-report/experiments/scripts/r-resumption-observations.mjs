@@ -365,7 +365,7 @@ const summaryText = `${JSON.stringify(summary, null, 2)}\n`;
 await writeFile(join(out, 'results.json'), resultsText);
 await writeFile(join(out, 'summary.json'), summaryText);
 
-// Companion post-v3.5 admission-order supplement: keeps the 48-execution primary
+// Companion admission-order supplement, later than the report: keeps the 48-execution primary
 // matrix and its results.json / summary.json outputs intact, while adding an
 // immediate post-resume() after(0, 'post-wait') competitor across four wall
 // histories (including a post-return-crossing negative control) so checkpoint

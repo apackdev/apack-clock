@@ -1,12 +1,12 @@
 # Technical Report Experiments
 
-Executable study runners, independent oracles, figure/analysis scripts, and the canonical Experiment C application harness for [`../report.pdf`](../report.pdf) (v3.5).
+Executable study runners, independent oracles, figure/analysis scripts, and the canonical Experiment C application harness for [`../report.pdf`](../report.pdf).
 
-New reruns default to writing under `results/` (gitignored except `.gitkeep`), keeping committed code and reference evidence separate. All 298 recorded evidence files and 39 independent audit records belong to the v3.5 reproducibility archive ([`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) — [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), SHA-256 `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`).
+New reruns default to writing under `results/` (gitignored except `.gitkeep`), keeping committed code and reference evidence separate. All 298 recorded evidence files and 39 independent audit records belong to the reproducibility archive ([`report-v3.5`](https://github.com/apackdev/apack-clock/releases/tag/report-v3.5) — [`apack-clock-report-v3.5-reproducibility.zip`](https://github.com/apackdev/apack-clock/releases/download/report-v3.5/apack-clock-report-v3.5-reproducibility.zip), SHA-256 `e257898ae12aa258bd77ed46b94e0594797cac33fb138f70837dae93b6bf5195`).
 
 ## Study index
 
-| Study | Scope & key assumptions | Source pin(s) | Maintained entry point(s) | Recorded results (`v3.5` archive) |
+| Study | Scope & key assumptions | Source pin(s) | Maintained entry point(s) | Recorded results (in the archive) |
 |---|---|---|---|---|
 | **A1** | Equal-authority `Number` vs independently radix-2-embedded exact adapter coupling (`64` histories × `149` checkpoints; `423` Python-verified embeddings) | `82bd825` (refreshed); `eaf482a` (baseline) | [`scripts/current-a-source-coupling.mjs`](scripts/current-a-source-coupling.mjs), [`scripts/a-source-coupling.mjs`](scripts/a-source-coupling.mjs), [`scripts/refresh-v35.py`](scripts/refresh-v35.py) | `evidence/current/A/`, `evidence/A/` |
 | **A2** | Cross-profile common bounded-integer fragment (`32` histories, canonical `+0`, intermediates `< 100,000`) plus signed-zero (`-0`) witness | `82bd825` (refreshed); `eaf482a` (baseline) | [`scripts/current-a-source-coupling.mjs`](scripts/current-a-source-coupling.mjs), [`scripts/current-a-signed-zero-witness.mjs`](scripts/current-a-signed-zero-witness.mjs), [`scripts/a-signed-zero-witness.mjs`](scripts/a-signed-zero-witness.mjs) | `evidence/current/A/`, `evidence/A/` |
@@ -16,7 +16,7 @@ New reruns default to writing under `results/` (gitignored except `.gitkeep`), k
 | **D2** | Synchronous promotion-backlog latency (`132` matrix points, `1,980` fresh-process invocations, setup excluded, illustrative `1 ms` / `16.7 ms` budgets) | `eaf482a` (retained baseline) | [`scripts/d-backlog.mjs`](scripts/d-backlog.mjs), [`scripts/df-run-benchmarks.py`](scripts/df-run-benchmarks.py), [`scripts/df-analyze.py`](scripts/df-analyze.py) | `evidence/D/backlog-*.json` |
 | **E** | Descriptor-first transfer conformance across 5 environments (`128` bounded-integer programs, `640` executions, isolated Sinon `15.5.0`) | `eaf482a` + `apack-orderings` `625ed74` + Sinon `15.5.0` | [`scripts/e-transfer-conformance.mjs`](scripts/e-transfer-conformance.mjs), [`scripts/summarize-c-e.py`](scripts/summarize-c-e.py) | `evidence/E/` |
 | **F** | Representation CPU (`142` points, `2,130` timings) and fresh-process retained-heap (`14` conditions, `42` samples) breakdown | `eaf482a` (retained baseline) | [`scripts/f-costs.mjs`](scripts/f-costs.mjs), [`scripts/f-retained.mjs`](scripts/f-retained.mjs), [`scripts/df-run-benchmarks.py`](scripts/df-run-benchmarks.py), [`scripts/df-analyze.py`](scripts/df-analyze.py) | `evidence/F/` |
-| **R** | Controlled paired resumption observation study (`4` servicing states × `3` wall histories × `2` deadline profiles × `2` policies = `24` pairs / `48` executions, passive source traces; maintained runner also emits a post-v3.5 `32`-pair / `64`-execution companion admission-order supplement) | `22c5e83` vs `82bd825` | [`scripts/r-resumption-observations.mjs`](scripts/r-resumption-observations.mjs) | `evidence/R/`, `research/v3.5-audits/resumption-study-audit.json` |
+| **R** | Controlled paired resumption observation study (`4` servicing states × `3` wall histories × `2` deadline profiles × `2` policies = `24` pairs / `48` executions, passive source traces; maintained runner also emits a later `32`-pair / `64`-execution companion admission-order supplement) | `22c5e83` vs `82bd825` | [`scripts/r-resumption-observations.mjs`](scripts/r-resumption-observations.mjs) | `evidence/R/`, `research/v3.5-audits/resumption-study-audit.json` |
 | **S** | Generated observation-protocol corpus (`600` histories × `2` deadline profiles = `1,200` executions; explicit observe after duration registration, none appended after `resume()`) | `82bd825` | [`scripts/current-observation-protocol.spec.ts`](scripts/current-observation-protocol.spec.ts), [`scripts/refresh-v35.py`](scripts/refresh-v35.py) | `evidence/current/S/` *(earlier patched S in `evidence/S/`)* |
 
 ## Figure generation
@@ -25,4 +25,4 @@ New reruns default to writing under `results/` (gitignored except `.gitkeep`), k
 
 ## Historical archive-only diagnostics
 
-Superseded v3.0–v3.2 intermediate mutation/suppression audit helpers, v2 baseline scripts (`baseline-v2/`), and archive-bound audit scripts (`research/v3.5-audits/`) remain preserved verbatim in the v3.5 reproducibility archive rather than crowding `experiments/scripts/`. See [`../REPRODUCING.md`](../REPRODUCING.md) for exact commands.
+Superseded intermediate mutation/suppression audit helpers, earlier baseline scripts (`baseline-v2/`), and archive-bound audit scripts (`research/v3.5-audits/`) remain preserved verbatim in the reproducibility archive rather than crowding `experiments/scripts/`. See [`../REPRODUCING.md`](../REPRODUCING.md) for exact commands.
